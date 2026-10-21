@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders & Purchase History - WebShop</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Quick Demo Bar -->
+    <div class="demo-bar">
+        <span>🎓 <strong>Lab 1 Quick Switch:</strong> Fast test accounts</span>
+        <div class="demo-btn-group">
+            <button class="demo-btn" data-demo-login="customer">👤 Login as Customer (John Doe)</button>
+            <button class="demo-btn" data-demo-login="admin">👑 Login as Admin (Administrator)</button>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="navbar">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">🛒</div>
+                <span>WebShop</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li>
+                    <a href="cart.html">
+                        Cart <span class="badge cart-badge" style="display: none;">0</span>
+                    </a>
+                </li>
+            </ul>
+            <div id="nav-auth" class="nav-user">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title" id="page-title">Purchase History</h1>
+                <p id="page-subtitle" style="color: var(--secondary);">Track order status and review order items.</p>
+            </div>
+            <div id="role-indicator"></div>
+        </div>
+
+        <!-- Orders Container -->
+        <div id="orders-container">
+            <div style="padding: 40px; text-align: center; color: var(--secondary);">
+                Loading orders...
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>System Integrations Lab 1 &bull; WebShop Architecture &bull; Node.js + Express + SQLite</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        async function loadOrders() {
+            const container = document.getElementById('orders-container');
+            const pageTitle = document.getElementById('page-title');
+            const pageSubtitle = document.getElementById('page-subtitle');
+            const roleIndicator = document.getElementById('role-indicator');
+            const user = getCurrentUser();
+
+            if (!user) {
+                container.innerHTML = `
+                    <div class="card empty-state">
+                        <div class="empty-icon">🔒</div>
+                        <h2 class="empty-title">Authentication Required</h2>
+                        <p class="empty-text">Please sign in to view your orders and purchase history.</p>
+                        <a href="login.html?redirect=orders.html" class="btn btn-primary">Sign In</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const isAdmin = user.role === 'admin';
+            if (isAdmin) {
+                pageTitle.textContent = 'Admin Order Management';
+                pageSubtitle.textContent = 'View all customer orders and update shipping / fulfillment status.';
+                roleIndicator.innerHTML = '<span class="admin-badge" style="font-size: 0.85rem; padding: 6px 12px;">Admin Mode: Full Order Control</span>';
+            } else {
+                pageTitle.textContent = 'My Purchase History';
+                pageSubtitle.textContent = `Viewing orders for ${user.name} (${user.email})`;
+                roleIndicator.innerHTML = '<span class="status-badge status-completed">Customer View</span>';
+            }
+
+            try {
+                const orders = await apiFetch('/orders');
+
+                if (!orders || orders.length === 0) {
+                    container.innerHTML = `
+                        <div class="card empty-state">
+                            <div class="empty-icon">📦</div>
+                            <h2 class="empty-title">No orders found</h2>
+                            <p class="empty-text">${isAdmin ? 'No customer has placed any orders yet.' : 'You have not placed any orders yet.'}</p>
+                            <a href="products.html" class="btn btn-primary">Start Shopping</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = orders.map(order => {
+                    const statusClass = `status-${(order.status || 'pending').toLowerCase()}`;
+                    const formattedDate = order.created_at ? new Date(order.created_at).toLocaleString() : 'N/A';
+
+                    const itemsRows = (order.items || []).map(item => `
+                        <tr>
+                            <td>
+                                <strong>${item.product_name || 'Product #' + item.product_id}</strong>
+                                <div style="font-size: 0.8rem; color: var(--secondary);">${item.product_description || ''}</div>
+                            </td>
+                            <td>${item.quantity}</td>
+                            <td>€${Number(item.price).toFixed(2)}</td>
+                            <td style="font-weight: 600;">€${(Number(item.price) * item.quantity).toFixed(2)}</td>
+                        </tr>
+                    `).join('');
+
+                    return `
+                        <div class="card" style="margin-bottom: 24px; padding: 22px;" id="order-card-${order.order_id}">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 14px;">
+                                <div>
+                                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                                        <h3 style="font-size: 1.2rem; font-weight: 700;">Order #${order.order_id}</h3>
+                                        <span class="status-badge ${statusClass}">
+                                            ● ${order.status}
+                                        </span>
+                                    </div>
+                                    <div style="font-size: 0.85rem; color: var(--secondary);">
+                                        Placed on: ${formattedDate}
+                                        ${isAdmin ? ` &bull; Customer: <strong>${order.customer_name}</strong> (${order.customer_email})` : ''}
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="font-size: 0.85rem; color: var(--secondary);">Total Order Amount</span>
+                                    <div style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);">
+                                        €${Number(order.total_price).toFixed(2)}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Items Table -->
+                            <div class="table-responsive">
+                                <table class="styled-table" style="font-size: 0.9rem;">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th>Quantity</th>
+                                            <th>Unit Price</th>
+                                            <th>Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${itemsRows}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Admin Status Transition Controls -->
+                            ${isAdmin ? `
+                                <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                                    <span style="font-size: 0.9rem; font-weight: 600; color: var(--secondary);">
+                                        👑 Admin Status Transition:
+                                    </span>
+                                    <div style="display: flex; gap: 8px; align-items: center;">
+                                        <select id="status-select-${order.order_id}" class="select-field" style="width: auto; padding: 6px 12px; font-size: 0.88rem;">
+                                            <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                            <option value="Shipped" ${order.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                                            <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                                            <option value="Cancelled" ${order.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                                        </select>
+                                        <button class="btn btn-primary btn-sm update-status-btn" data-order-id="${order.order_id}">
+                                            Update Status
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                // Bind Admin Status update buttons
+                if (isAdmin) {
+                    container.querySelectorAll('.update-status-btn').forEach(btn => {
+                        btn.addEventListener('click', async () => {
+                            const orderId = btn.getAttribute('data-order-id');
+                            const select = document.getElementById(`status-select-${orderId}`);
+                            const newStatus = select.value;
+
+                            try {
+                                const updated = await apiFetch(`/orders/${orderId}/status`, {
+                                    method: 'PUT',
+                                    body: { status: newStatus }
+                                });
+                                showToast(updated.message, 'success');
+                                loadOrders();
+                            } catch (err) {
+                                showToast(err.message, 'error');
+                            }
+                        });
+                    });
+                }
+            } catch (err) {
+                container.innerHTML = `
+                    <div style="color: var(--danger); text-align: center; padding: 30px;">
+                        Failed to load orders: ${err.message}
+                    </div>
+                `;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadOrders);
+    </script>
+</body>
+</html>

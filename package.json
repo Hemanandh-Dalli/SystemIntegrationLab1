@@ -1,0 +1,27 @@
+{
+  "name": "webshop-lab1",
+  "version": "1.0.0",
+  "description": "System Integrations Lab 1 - E-Commerce Web Shop with Node.js, Express, and SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/api.test.js"
+  },
+  "keywords": [
+    "system-integrations",
+    "express",
+    "sqlite",
+    "webshop",
+    "rest-api"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

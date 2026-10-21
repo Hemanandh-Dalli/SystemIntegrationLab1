@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products Catalog - WebShop</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Quick Demo Bar -->
+    <div class="demo-bar">
+        <span>🎓 <strong>Lab 1 Quick Switch:</strong> Fast test accounts</span>
+        <div class="demo-btn-group">
+            <button class="demo-btn" data-demo-login="customer">👤 Login as Customer (John Doe)</button>
+            <button class="demo-btn" data-demo-login="admin">👑 Login as Admin (Administrator)</button>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="navbar">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">🛒</div>
+                <span>WebShop</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html" class="active">Products</a></li>
+                <li>
+                    <a href="cart.html">
+                        Cart <span class="badge cart-badge" style="display: none;">0</span>
+                    </a>
+                </li>
+            </ul>
+            <div id="nav-auth" class="nav-user">
+                <!-- Dynamically populated by app.js -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <div class="section-header">
+            <div>
+                <h1 class="section-title">Product Catalog</h1>
+                <p style="color: var(--secondary);">Explore our products or manage inventory.</p>
+            </div>
+            <!-- Admin-only Add Product Button -->
+            <div id="admin-actions" style="display: none;">
+                <button id="open-add-product-btn" class="btn btn-primary">
+                    ➕ Add New Product
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="controls-bar">
+            <div class="search-box">
+                <input type="text" id="search-input" class="input-field" placeholder="Search products by name or description...">
+            </div>
+            <div style="min-width: 180px;">
+                <select id="category-filter" class="select-field">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="products-grid" class="product-grid">
+            <div style="padding: 40px; text-align: center; color: var(--secondary); grid-column: 1 / -1;">
+                Loading catalog...
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Adding New Product (Admin) -->
+    <div id="product-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 style="font-size: 1.25rem; font-weight: 700;">Add New Product</h3>
+                <button class="modal-close" id="close-modal-btn">&times;</button>
+            </div>
+            <form id="add-product-form">
+                <div class="form-group">
+                    <label class="form-label" for="prod-name">Product Name *</label>
+                    <input type="text" id="prod-name" class="input-field" required placeholder="e.g. Mechanical Keyboard">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prod-category">Category</label>
+                    <input type="text" id="prod-category" class="input-field" placeholder="e.g. Accessories, Computers">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prod-price">Price (€) *</label>
+                    <input type="number" step="0.01" min="0.01" id="prod-price" class="input-field" required placeholder="e.g. 79.99">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="prod-desc">Description</label>
+                    <textarea id="prod-desc" class="input-field" rows="3" placeholder="Brief product description..."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" id="cancel-modal-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>System Integrations Lab 1 &bull; WebShop Architecture &bull; Node.js + Express + SQLite</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        let allProducts = [];
+
+        async function loadProducts() {
+            try {
+                allProducts = await apiFetch('/products');
+                populateCategories();
+                renderProducts();
+            } catch (err) {
+                document.getElementById('products-grid').innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; color: var(--danger); padding: 40px;">
+                        Failed to load products: ${err.message}
+                    </div>
+                `;
+            }
+        }
+
+        function populateCategories() {
+            const select = document.getElementById('category-filter');
+            const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
+            
+            // Keep "All Categories" as first option
+            select.innerHTML = '<option value="">All Categories</option>' +
+                categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+            const selectedCategory = document.getElementById('category-filter').value;
+            const currentUser = getCurrentUser();
+            const isAdmin = currentUser && currentUser.role === 'admin';
+
+            // Show or hide Admin Add Product button
+            document.getElementById('admin-actions').style.display = isAdmin ? 'block' : 'none';
+
+            let filtered = allProducts.filter(p => {
+                const matchesSearch = p.name.toLowerCase().includes(searchTerm) || 
+                                     (p.description && p.description.toLowerCase().includes(searchTerm));
+                const matchesCategory = !selectedCategory || p.category === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-icon">🔍</div>
+                        <h3 class="empty-title">No products found</h3>
+                        <p class="empty-text">Try adjusting your search criteria or filter options.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const iconMap = {
+                'Computers': '💻',
+                'Audio': '🎧',
+                'Accessories': '⌨️',
+                'Displays': '🖥️',
+                'Merchandise': '☕',
+                'Travel': '🎒'
+            };
+
+            grid.innerHTML = filtered.map(p => {
+                const icon = iconMap[p.category] || '📦';
+                return `
+                    <div class="product-card" id="product-${p.product_id}">
+                        <div class="product-image-placeholder">
+                            <span>${icon}</span>
+                            <span class="product-category-tag">${p.category || 'General'}</span>
+                        </div>
+                        <div class="product-body">
+                            <h3 class="product-title">${p.name}</h3>
+                            <p class="product-desc">${p.description || 'No description provided.'}</p>
+                            <div class="product-footer">
+                                <span class="product-price">€${Number(p.price).toFixed(2)}</span>
+                                <div class="product-actions">
+                                    ${isAdmin ? `
+                                        <button class="btn btn-danger btn-sm delete-product-btn" data-id="${p.product_id}" title="Delete Product (Admin)">
+                                            🗑️
+                                        </button>
+                                    ` : ''}
+                                    <button class="btn btn-primary btn-sm add-cart-btn" data-id="${p.product_id}">
+                                        Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Bind Add to Cart buttons
+            grid.querySelectorAll('.add-cart-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = Number(btn.getAttribute('data-id'));
+                    const product = allProducts.find(p => p.product_id === id);
+                    if (product) addToCart(product);
+                });
+            });
+
+            // Bind Admin Delete buttons
+            grid.querySelectorAll('.delete-product-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const id = Number(btn.getAttribute('data-id'));
+                    if (confirm(`Are you sure you want to delete Product #${id}?`)) {
+                        try {
+                            await apiFetch(`/products/${id}`, { method: 'DELETE' });
+                            showToast(`Product #${id} deleted`, 'info');
+                            loadProducts();
+                        } catch (err) {
+                            showToast(err.message, 'error');
+                        }
+                    }
+                });
+            });
+        }
+
+        // Modal Controls
+        const modal = document.getElementById('product-modal');
+        document.getElementById('open-add-product-btn').addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+        document.getElementById('cancel-modal-btn').addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // Add Product Form Submit
+        document.getElementById('add-product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value;
+            const category = document.getElementById('prod-category').value;
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const description = document.getElementById('prod-desc').value;
+
+            try {
+                await apiFetch('/products', {
+                    method: 'POST',
+                    body: { name, category, price, description }
+                });
+                showToast(`Product "${name}" added successfully!`, 'success');
+                modal.classList.remove('active');
+                document.getElementById('add-product-form').reset();
+                loadProducts();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+
+        // Event Listeners for search & filter
+        document.getElementById('search-input').addEventListener('input', renderProducts);
+        document.getElementById('category-filter').addEventListener('change', renderProducts);
+
+        // Load initially
+        document.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html>

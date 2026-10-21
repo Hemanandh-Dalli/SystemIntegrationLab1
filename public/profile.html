@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Profile - WebShop</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Quick Demo Bar -->
+    <div class="demo-bar">
+        <span>🎓 <strong>Lab 1 Quick Switch:</strong> Fast test accounts</span>
+        <div class="demo-btn-group">
+            <button class="demo-btn" data-demo-login="customer">👤 Login as Customer (John Doe)</button>
+            <button class="demo-btn" data-demo-login="admin">👑 Login as Admin (Administrator)</button>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="navbar">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">🛒</div>
+                <span>WebShop</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li>
+                    <a href="cart.html">
+                        Cart <span class="badge cart-badge" style="display: none;">0</span>
+                    </a>
+                </li>
+            </ul>
+            <div id="nav-auth" class="nav-user">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <div class="card" style="max-width: 600px; margin: 20px auto;">
+            <div class="section-header" style="margin-bottom: 16px;">
+                <div>
+                    <h1 class="section-title">Customer Profile</h1>
+                    <p style="color: var(--secondary);">Manage your personal details and shipping address.</p>
+                </div>
+            </div>
+
+            <div id="profile-container">
+                <div style="text-align: center; padding: 30px; color: var(--secondary);">
+                    Loading profile...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>System Integrations Lab 1 &bull; WebShop Architecture &bull; Node.js + Express + SQLite</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        async function loadProfile() {
+            const container = document.getElementById('profile-container');
+            const user = getCurrentUser();
+
+            if (!user) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔒</div>
+                        <h2 class="empty-title">Please Sign In</h2>
+                        <p class="empty-text">You must be logged in to access and edit your customer profile.</p>
+                        <a href="login.html?redirect=profile.html" class="btn btn-primary">Sign In</a>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const profile = await apiFetch('/profile');
+
+                container.innerHTML = `
+                    <form id="profile-form">
+                        <div class="form-group">
+                            <label class="form-label" for="profile-name">Full Name</label>
+                            <input type="text" id="profile-name" class="input-field" required value="${profile.name}">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="profile-email">Email Address</label>
+                            <input type="email" id="profile-email" class="input-field" disabled value="${profile.email}" style="background: #f1f5f9; cursor: not-allowed;">
+                            <div class="form-hint">Email address cannot be changed (primary identity).</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="profile-address">Shipping Address</label>
+                            <input type="text" id="profile-address" class="input-field" value="${profile.address || ''}" placeholder="e.g. Berlin, Germany">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="profile-password">New Password (optional)</label>
+                            <input type="password" id="profile-password" class="input-field" minlength="4" placeholder="Leave blank to keep current password">
+                            <div class="form-hint">Only enter if you wish to update your password.</div>
+                        </div>
+
+                        <div style="display: flex; gap: 12px; margin-top: 24px;">
+                            <button type="submit" id="save-profile-btn" class="btn btn-primary" style="flex: 1;">
+                                Save Changes
+                            </button>
+                            <a href="orders.html" class="btn btn-secondary">
+                                View Order History &rarr;
+                            </a>
+                        </div>
+                    </form>
+                `;
+
+                document.getElementById('profile-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('profile-name').value.trim();
+                    const address = document.getElementById('profile-address').value.trim();
+                    const password = document.getElementById('profile-password').value;
+                    const saveBtn = document.getElementById('save-profile-btn');
+
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = 'Saving...';
+
+                    try {
+                        const payload = { name, address };
+                        if (password && password.trim() !== '') {
+                            payload.password = password;
+                        }
+
+                        const res = await apiFetch('/profile', {
+                            method: 'PUT',
+                            body: payload
+                        });
+
+                        setCurrentUser(res.customer);
+                        syncSessionAndNav();
+                        showToast('Profile updated successfully!', 'success');
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = 'Save Changes';
+                    } catch (err) {
+                        showToast(err.message, 'error');
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = 'Save Changes';
+                    }
+                });
+
+            } catch (err) {
+                container.innerHTML = `<div style="color: red; text-align: center;">Error loading profile: ${err.message}</div>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login - WebShop</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Quick Demo Bar -->
+    <div class="demo-bar">
+        <span>🎓 <strong>Lab 1 Quick Switch:</strong> Fast test accounts</span>
+        <div class="demo-btn-group">
+            <button class="demo-btn" data-demo-login="customer">👤 Login as Customer (John Doe)</button>
+            <button class="demo-btn" data-demo-login="admin">👑 Login as Admin (Administrator)</button>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="navbar">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">🛒</div>
+                <span>WebShop</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li>
+                    <a href="cart.html">
+                        Cart <span class="badge cart-badge" style="display: none;">0</span>
+                    </a>
+                </li>
+            </ul>
+            <div id="nav-auth" class="nav-user">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <div class="card auth-card">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p style="color: var(--secondary); font-size: 0.95rem;">Login to view your purchase history and place orders.</p>
+            </div>
+
+            <!-- Quick Autofill Box for Lab Evaluation -->
+            <div style="background: #f8fafc; border: 1px dashed var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 20px;">
+                <div style="font-size: 0.8rem; font-weight: 700; color: var(--secondary); margin-bottom: 8px;">
+                    ⚡ ONE-CLICK TEST LOGINS:
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="fill-john-btn" style="flex: 1;">
+                        John Doe (Customer)
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="fill-admin-btn" style="flex: 1;">
+                        Administrator
+                    </button>
+                </div>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="input-field" required placeholder="john@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="input-field" required placeholder="••••••••">
+                </div>
+
+                <button type="submit" id="submit-login-btn" class="btn btn-primary btn-block" style="padding: 12px; margin-top: 10px;">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Don't have an account? <a href="register.html">Register here</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>System Integrations Lab 1 &bull; WebShop Architecture &bull; Node.js + Express + SQLite</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        const emailInput = document.getElementById('email');
+        const passInput = document.getElementById('password');
+
+        document.getElementById('fill-john-btn').addEventListener('click', () => {
+            emailInput.value = 'john@email.com';
+            passInput.value = 'password123';
+        });
+
+        document.getElementById('fill-admin-btn').addEventListener('click', () => {
+            emailInput.value = 'admin@webshop.com';
+            passInput.value = 'admin123';
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = emailInput.value.trim();
+            const password = passInput.value;
+            const submitBtn = document.getElementById('submit-login-btn');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Logging in...';
+
+            try {
+                const res = await apiFetch('/login', {
+                    method: 'POST',
+                    body: { email, password }
+                });
+
+                setToken(res.token);
+                setCurrentUser(res.customer);
+                showToast(`Welcome back, ${res.customer.name}!`, 'success');
+
+                const params = new URLSearchParams(window.location.search);
+                const redirect = params.get('redirect') || 'products.html';
+
+                setTimeout(() => {
+                    window.location.href = redirect;
+                }, 600);
+            } catch (err) {
+                showToast(err.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+            }
+        });
+    </script>
+</body>
+</html>
