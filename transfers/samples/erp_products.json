@@ -1,0 +1,29 @@
+[
+  {
+    "productID": "DXTR1000",
+    "name": "MTB",
+    "description": "Mountain Bike with lightweight aluminum frame and hydraulic disc brakes",
+    "price": 1200.00,
+    "currency": "EUR",
+    "stock": 25,
+    "category": "Bikes"
+  },
+  {
+    "productID": "GRVL1000",
+    "name": "Gravel",
+    "description": "High performance gravel bike with carbon fork and Shimano GRX gears",
+    "price": 2300.00,
+    "currency": "EUR",
+    "stock": 15,
+    "category": "Bikes"
+  },
+  {
+    "productID": "EBIK3000",
+    "name": "E-Touring Bike",
+    "description": "Electric touring bike with 625Wh Bosch motor and 120km range",
+    "price": 2899.00,
+    "currency": "EUR",
+    "stock": 10,
+    "category": "Bikes"
+  }
+]

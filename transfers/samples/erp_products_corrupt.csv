@@ -1,0 +1,5 @@
+productID,name,description,price,stock
+,Missing SKU Product,Test without product id,19.99,10
+BAD_PRICE,Invalid Price Item,Item with non-numeric price,NOT_A_PRICE,5
+NEGATIVE_STOCK,Negative Stock Item,Item with negative stock,49.99,-10
+VALID100,Valid Product in Mixed Batch,Valid record that should still process,89.00 EUR,15

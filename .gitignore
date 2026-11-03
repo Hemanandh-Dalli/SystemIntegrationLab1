@@ -13,3 +13,13 @@ yarn-error.log*
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Transfer generated files (keep folder structure via .gitkeep)
+transfers/incoming/*
+!transfers/incoming/.gitkeep
+transfers/processing/*
+!transfers/processing/.gitkeep
+transfers/archive/*
+!transfers/archive/.gitkeep
+transfers/errors/*
+!transfers/errors/.gitkeep

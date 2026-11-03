@@ -1,0 +1,8 @@
+productID,name,description,price,stock
+DXTR1000,MTB,Mountain Bike with lightweight aluminum frame and hydraulic disc brakes,1200.00 EUR,25
+GRVL1000,Gravel,High performance gravel bike with carbon fork and Shimano GRX gears,2300.00 EUR,15
+ROAD2000,Aero Road Bike,Aerodynamic carbon road bike with electronic shifting,3499.00 EUR,8
+CITY500,City Commuter,Comfortable commuter bike with integrated lights and rear rack,649.00 EUR,40
+EBIK3000,E-Touring Bike,Electric touring bike with 625Wh Bosch motor and 120km range,2899.00 EUR,12
+HELM100,Aero Helmet,Ventilated road cycling helmet with MIPS safety system,89.50 EUR,50
+PUMP50,Floor Air Pump,High-pressure floor pump with digital pressure gauge,39.99 EUR,0

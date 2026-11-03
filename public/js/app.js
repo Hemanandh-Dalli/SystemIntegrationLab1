@@ -72,7 +72,7 @@ async function apiFetch(url, options = {}) {
     return data;
 }
 
-// --- Cart Management ---
+// --- Cart Management with Stock Validation ---
 function getCart() {
     try {
         const raw = localStorage.getItem(CART_KEY);
@@ -88,16 +88,29 @@ function saveCart(cart) {
 }
 
 function addToCart(product, quantity = 1) {
+    if (product.stock !== undefined && product.stock <= 0) {
+        showToast(`Sorry, "${product.name}" is out of stock!`, 'error');
+        return;
+    }
+
     const cart = getCart();
     const existingIndex = cart.findIndex(item => item.product_id === product.product_id);
 
     if (existingIndex > -1) {
+        const currentQty = cart[existingIndex].quantity;
+        if (product.stock !== undefined && (currentQty + quantity) > product.stock) {
+            showToast(`Cannot add more. Available stock for "${product.name}" is ${product.stock}.`, 'error');
+            return;
+        }
         cart[existingIndex].quantity += quantity;
     } else {
         cart.push({
             product_id: product.product_id,
+            erp_product_id: product.erp_product_id || null,
             name: product.name,
             price: Number(product.price),
+            stock: product.stock !== undefined ? product.stock : 99,
+            currency: product.currency || 'EUR',
             description: product.description,
             quantity: quantity
         });
@@ -114,7 +127,12 @@ function updateCartQuantity(product_id, quantity) {
     } else {
         const item = cart.find(item => item.product_id === product_id);
         if (item) {
-            item.quantity = quantity;
+            if (item.stock !== undefined && quantity > item.stock) {
+                showToast(`Max available stock is ${item.stock}`, 'error');
+                item.quantity = item.stock;
+            } else {
+                item.quantity = quantity;
+            }
         }
     }
     saveCart(cart);
@@ -183,7 +201,17 @@ async function syncSessionAndNav() {
             setCurrentUser(null);
         }
     } catch (_) {
-        // Backend offline or session check failed, keep current user
+        // Backend offline or session check failed
+    }
+
+    // Ensure ERP Integration link is present in nav-links
+    const navLinks = document.querySelector('.nav-links');
+    if (navLinks && !document.getElementById('nav-erp-sync')) {
+        const syncLi = document.createElement('li');
+        syncLi.id = 'nav-erp-sync';
+        const isTransferPage = window.location.pathname.endsWith('transfer.html');
+        syncLi.innerHTML = `<a href="transfer.html" class="${isTransferPage ? 'active' : ''}">🔄 ERP Transfer</a>`;
+        navLinks.appendChild(syncLi);
     }
 
     const navAuth = document.getElementById('nav-auth');

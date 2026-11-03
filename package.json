@@ -1,27 +1,36 @@
 {
-  "name": "webshop-lab1",
-  "version": "1.0.0",
-  "description": "System Integrations Lab 1 - E-Commerce Web Shop with Node.js, Express, and SQLite",
+  "name": "webshop-integration-labs",
+  "version": "2.0.0",
+  "description": "System Integrations Labs - E-Commerce Web Shop & ERP File Transfer Integration",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node test/api.test.js"
+    "test": "node --test test/api.test.js test/file-transfer.test.js",
+    "test:lab1": "node --test test/api.test.js",
+    "test:lab2": "node --test test/file-transfer.test.js",
+    "cli": "node scripts/erp-file-transfer-cli.js"
   },
   "keywords": [
     "system-integrations",
     "express",
     "sqlite",
     "webshop",
-    "rest-api"
+    "rest-api",
+    "erp",
+    "file-transfer",
+    "csv",
+    "json",
+    "batch-processing"
   ],
-  "author": "",
+  "author": "Hemanandh Dalli",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
-    "jsonwebtoken": "^9.0.3"
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.1.1"
   }
 }

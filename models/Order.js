@@ -13,7 +13,7 @@ const Order = {
             let calculatedTotal = 0;
             const verifiedItems = [];
 
-            const productStmt = db.prepare('SELECT product_id, name, price FROM Products WHERE product_id = ?');
+            const productStmt = db.prepare('SELECT product_id, name, price, stock FROM Products WHERE product_id = ?');
 
             for (const item of items) {
                 const product = productStmt.get(Number(item.product_id));
@@ -21,6 +21,9 @@ const Order = {
                     throw new Error(`Product with ID ${item.product_id} not found.`);
                 }
                 const qty = parseInt(item.quantity, 10) || 1;
+                if (product.stock !== undefined && product.stock !== null && product.stock < qty) {
+                    throw new Error(`Insufficient stock for product "${product.name}". Available: ${product.stock}, requested: ${qty}.`);
+                }
                 const price = Number(product.price);
                 calculatedTotal += price * qty;
                 verifiedItems.push({
@@ -44,9 +47,13 @@ const Order = {
                 INSERT INTO OrderItems (order_id, product_id, quantity, price)
                 VALUES (?, ?, ?, ?)
             `);
+            const stockUpdateStmt = db.prepare(`
+                UPDATE Products SET stock = stock - ? WHERE product_id = ?
+            `);
 
             for (const item of verifiedItems) {
                 itemInsert.run(order_id, item.product_id, item.quantity, item.price);
+                stockUpdateStmt.run(item.quantity, item.product_id);
             }
 
             db.exec('COMMIT;');

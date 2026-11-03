@@ -29,7 +29,7 @@ router.get('/:id', (req, res) => {
 // POST /products - Add a new product (Admin only)
 router.post('/', requireAdmin, (req, res) => {
     try {
-        const { name, description, price, category } = req.body;
+        const { erp_product_id, name, description, price, stock, currency, category } = req.body;
 
         if (!name || name.trim() === '') {
             return res.status(400).json({ error: 'Product name is required.' });
@@ -40,9 +40,12 @@ router.post('/', requireAdmin, (req, res) => {
         }
 
         const newProduct = Product.create({
+            erp_product_id: erp_product_id || null,
             name: name.trim(),
             description: description || '',
             price: Number(price),
+            stock: stock !== undefined ? parseInt(stock, 10) : 50,
+            currency: currency || 'EUR',
             category: category || 'General'
         });
 
@@ -63,8 +66,8 @@ router.put('/:id', requireAdmin, (req, res) => {
             return res.status(404).json({ error: `Product with ID ${req.params.id} not found.` });
         }
 
-        const { name, description, price, category } = req.body;
-        const updated = Product.update(req.params.id, { name, description, price, category });
+        const { erp_product_id, name, description, price, stock, currency, category } = req.body;
+        const updated = Product.update(req.params.id, { erp_product_id, name, description, price, stock, currency, category });
 
         res.json({
             message: 'Product updated successfully',
@@ -90,7 +93,6 @@ router.delete('/:id', requireAdmin, (req, res) => {
             res.status(400).json({ error: 'Unable to delete product.' });
         }
     } catch (error) {
-        // e.g. Foreign key constraint if already ordered
         res.status(500).json({ error: 'Failed to delete product', details: error.message });
     }
 });

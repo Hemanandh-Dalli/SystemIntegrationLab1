@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Product Integration Hub - WebShop</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Quick Demo Bar -->
+    <div class="demo-bar">
+        <span>🎓 <strong>Lab 2 File Integration:</strong> Fast test accounts & simulations</span>
+        <div class="demo-btn-group">
+            <button class="demo-btn" data-demo-login="admin">👑 Login as Admin (Administrator)</button>
+            <button class="demo-btn" data-demo-login="customer">👤 Login as Customer (John Doe)</button>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="navbar">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">🛒</div>
+                <span>WebShop</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="transfer.html" class="active">🔄 ERP Transfer</a></li>
+                <li>
+                    <a href="cart.html">
+                        Cart <span class="badge cart-badge" style="display: none;">0</span>
+                    </a>
+                </li>
+            </ul>
+            <div id="nav-auth" class="nav-user">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+        <!-- Page Title & Intro -->
+        <div class="section-header" style="margin-bottom: 24px;">
+            <div>
+                <h1 class="section-title">🔄 ERP &rarr; Web Shop File Transfer Hub</h1>
+                <p style="color: var(--secondary);">
+                    Lab 2: Transferring product catalog, price updates, and stock availability from Mini-ERP via file exchange.
+                </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button id="refresh-status-btn" class="btn btn-secondary btn-sm">🔄 Refresh Status</button>
+                <a href="products.html" class="btn btn-primary btn-sm">View Product Catalog &rarr;</a>
+            </div>
+        </div>
+
+        <!-- System Architecture Card -->
+        <section class="card" style="margin-bottom: 30px; background: linear-gradient(to right, #ffffff, #f8fafc);">
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 12px; color: var(--primary);">
+                🏛️ Lab 2 File-Based Integration Architecture
+            </h3>
+            <div class="code-block" style="font-size: 0.8rem; line-height: 1.4;">
+[Mini-ERP System (SAP CAP)]
+       │
+       ▼ (Exports product catalog: productID, name, description, price, stock)
+[Transfer File: ERP_PRODUCTS_YYYYMMDD_HHMMSS.csv]
+       │
+       ▼ (Delivered to hot-folder / uploaded via Admin UI)
+[Web Shop Ingestion Service]
+       ├─► 1. Atomic Move to "transfers/processing/"
+       ├─► 2. Parser & Schema Normalization (CSV / JSON)
+       ├─► 3. Data Validation & Price/Stock Sanitization
+       ├─► 4. SQLite Upsert Transaction (insert new, update existing, sync stock)
+       ├─► 5. Archival ("transfers/archive/") or Error Quarantine ("transfers/errors/")
+       └─► 6. Audit Logging in "ImportLogs" table
+            </div>
+        </section>
+
+        <!-- Metrics Dashboard -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 30px;">
+            <div class="metric-card">
+                <span class="metric-label">Incoming Hot-Folder</span>
+                <span class="metric-number" id="metric-incoming" style="color: var(--primary);">0</span>
+                <span style="font-size: 0.78rem; color: var(--secondary);">Files in <code>transfers/incoming/</code></span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Successfully Archived</span>
+                <span class="metric-number" id="metric-archive" style="color: var(--success);">0</span>
+                <span style="font-size: 0.78rem; color: var(--secondary);">Processed files in <code>archive/</code></span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Quarantined Errors</span>
+                <span class="metric-number" id="metric-errors" style="color: var(--danger);">0</span>
+                <span style="font-size: 0.78rem; color: var(--secondary);">Failed files in <code>errors/</code></span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Catalog Products</span>
+                <span class="metric-number" id="metric-products">0</span>
+                <span style="font-size: 0.78rem; color: var(--secondary);" id="metric-stock-info">Checking stock...</span>
+            </div>
+        </div>
+
+        <!-- Transfer Actions & File Ingestion Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 30px;">
+            <!-- Simulation & Batch Processing -->
+            <div class="card">
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;">
+                    ⚡ Batch File Transfer & Simulation
+                </h3>
+                <p style="font-size: 0.88rem; color: var(--secondary); margin-bottom: 20px;">
+                    Simulate the ERP system generating a product export file into the shared incoming folder, or process pending files.
+                </p>
+
+                <div class="form-group">
+                    <label class="form-label" for="sim-dataset">Select ERP Export Scenario:</label>
+                    <select id="sim-dataset" class="select-field">
+                        <option value="initial">Initial Catalog Export (7 bike & accessory products)</option>
+                        <option value="update">Price & Stock Update (DXTR1000 price drop, GRVL1000 out of stock, SOLAR100 added)</option>
+                        <option value="corrupt">Corrupted Data Scenario (Missing SKU, invalid price to test error handling)</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 18px;">
+                    <button id="btn-simulate-export" class="btn btn-secondary" style="flex: 1;">
+                        1. Generate ERP File &rarr;
+                    </button>
+                    <button id="btn-process-incoming" class="btn btn-primary" style="flex: 1;">
+                        2. Process Incoming &rarr;
+                    </button>
+                </div>
+
+                <div id="incoming-files-preview" style="margin-top: 18px; padding: 12px; background: #f8fafc; border-radius: var(--radius-md); font-size: 0.85rem; border: 1px solid var(--border);">
+                    <em>No files currently waiting in incoming directory.</em>
+                </div>
+            </div>
+
+            <!-- Direct File Upload -->
+            <div class="card">
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;">
+                    📤 Direct File Upload (Admin Import)
+                </h3>
+                <p style="font-size: 0.88rem; color: var(--secondary); margin-bottom: 16px;">
+                    Upload an exported product file directly (supports <code>.csv</code> and <code>.json</code>).
+                </p>
+
+                <div class="drop-zone" id="file-drop-zone">
+                    <div class="drop-zone-icon">📁</div>
+                    <div style="font-weight: 600; margin-bottom: 4px;">Drag & Drop your ERP export file here</div>
+                    <div style="font-size: 0.82rem; color: var(--secondary); margin-bottom: 14px;">or click to browse from your computer</div>
+                    <input type="file" id="file-input" accept=".csv,.json,.txt" style="display: none;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('file-input').click()">
+                        Browse File
+                    </button>
+                    <div id="selected-file-label" style="margin-top: 10px; font-weight: 600; color: var(--primary); display: none;"></div>
+                </div>
+
+                <div style="margin-top: 14px; text-align: right;">
+                    <button id="btn-upload-file" class="btn btn-primary btn-block" disabled>
+                        Upload & Import to Web Shop
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sample Files Download Section -->
+        <section class="card" style="margin-bottom: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <h3 style="font-size: 1.15rem; font-weight: 700;">💾 Pre-Configured ERP Test Files</h3>
+                    <p style="font-size: 0.85rem; color: var(--secondary);">Download sample files to test custom edits or offline inspection.</p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a href="/sync/sample/initial" class="btn btn-secondary btn-sm" download>⬇️ Initial Catalog (CSV)</a>
+                    <a href="/sync/sample/update" class="btn btn-secondary btn-sm" download>⬇️ Updates (CSV)</a>
+                    <a href="/sync/sample/corrupt" class="btn btn-secondary btn-sm" download>⬇️ Corrupted (CSV)</a>
+                    <a href="/sync/sample/json" class="btn btn-secondary btn-sm" download>⬇️ ERP Export (JSON)</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Import Execution Result Banner -->
+        <div id="import-result-card" class="card" style="display: none; margin-bottom: 30px; border-left: 5px solid var(--primary);">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h3 id="import-result-title" style="font-size: 1.2rem; font-weight: 700; margin-bottom: 6px;">Import Results</h3>
+                    <p id="import-result-subtitle" style="font-size: 0.88rem; color: var(--secondary);"></p>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-result-card').style.display='none'">✕ Dismiss</button>
+            </div>
+            <div id="import-result-details" style="margin-top: 14px;"></div>
+        </div>
+
+        <!-- Transfer Audit History Table -->
+        <section class="card">
+            <div class="section-header" style="margin-bottom: 16px;">
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700;">📜 Transfer Execution Audit History</h3>
+                    <p style="font-size: 0.85rem; color: var(--secondary);">Persistent execution log from <code>ImportLogs</code> database table.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="styled-table" id="history-table">
+                    <thead>
+                        <tr>
+                            <th>Log ID</th>
+                            <th>Timestamp</th>
+                            <th>File Name</th>
+                            <th>Source</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Inserted</th>
+                            <th>Updated</th>
+                            <th>Errors</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; color: var(--secondary);">Loading transfer history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>System Integrations Lab 2 &bull; ERP File Transfer Integration &bull; Node.js + Express + SQLite</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        let selectedFile = null;
+
+        async function loadStatus() {
+            try {
+                // 1. Fetch folder metrics
+                const status = await apiFetch('/sync/status');
+                document.getElementById('metric-incoming').textContent = status.incomingCount;
+                document.getElementById('metric-archive').textContent = status.archiveCount;
+                document.getElementById('metric-errors').textContent = status.errorsCount;
+
+                const incomingPreview = document.getElementById('incoming-files-preview');
+                if (status.incomingCount > 0) {
+                    incomingPreview.innerHTML = `
+                        <strong>📁 ${status.incomingCount} file(s) waiting in <code>incoming/</code>:</strong><br>
+                        ${status.incomingFiles.map(f => `<span style="display:inline-block; margin-top:4px; background:#e2e8f0; padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.8rem;">${f}</span>`).join(' ')}
+                    `;
+                } else {
+                    incomingPreview.innerHTML = '<em>No files currently waiting in incoming directory.</em>';
+                }
+
+                // 2. Fetch catalog metrics
+                const products = await apiFetch('/products');
+                document.getElementById('metric-products').textContent = products.length;
+                const inStock = products.filter(p => p.stock > 0).length;
+                const outStock = products.filter(p => p.stock <= 0).length;
+                document.getElementById('metric-stock-info').innerHTML = `
+                    <span style="color:var(--success);">● ${inStock} In Stock</span> &bull; 
+                    <span style="color:var(--danger);">● ${outStock} Out of Stock</span>
+                `;
+
+                // 3. Fetch History
+                loadHistory();
+            } catch (err) {
+                console.error('Failed to load status:', err);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const history = await apiFetch('/sync/history');
+                const tbody = document.getElementById('history-tbody');
+                if (!history || history.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--secondary); padding: 20px;">No transfer history records found.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = history.map(h => {
+                    const statusClass = h.status === 'SUCCESS' ? 'status-completed' : h.status === 'PARTIAL' ? 'status-pending' : 'status-cancelled';
+                    const dateStr = new Date(h.created_at).toLocaleString();
+                    return `
+                        <tr>
+                            <td>#${h.log_id}</td>
+                            <td style="font-size:0.85rem;">${dateStr}</td>
+                            <td><strong>${h.filename}</strong></td>
+                            <td style="font-size:0.82rem; color:var(--secondary);">${h.source}</td>
+                            <td><span class="status-badge ${statusClass}">● ${h.status}</span></td>
+                            <td>${h.total_records}</td>
+                            <td style="color:var(--success); font-weight:600;">+${h.inserted_count}</td>
+                            <td style="color:var(--primary); font-weight:600;">↻ ${h.updated_count}</td>
+                            <td style="color:${h.error_count > 0 ? 'var(--danger)' : 'var(--secondary)'}; font-weight:600;">
+                                ${h.error_count}
+                                ${h.error_details ? `<button class="btn btn-secondary btn-sm" style="padding:2px 6px; font-size:0.75rem; margin-left:4px;" onclick='alert(${JSON.stringify(JSON.stringify(h.error_details, null, 2))})'>Details</button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Failed to load history:', err);
+            }
+        }
+
+        function displayImportResult(title, subtitle, res) {
+            const card = document.getElementById('import-result-card');
+            document.getElementById('import-result-title').textContent = title;
+            document.getElementById('import-result-subtitle').textContent = subtitle;
+
+            let detailsHtml = `
+                <div style="display:flex; gap:16px; margin-bottom:12px; font-size:0.95rem;">
+                    <div>Status: <strong>${res.status}</strong></div>
+                    <div>Total: <strong>${res.total_records || 0}</strong></div>
+                    <div style="color:var(--success);">Inserted: <strong>${res.inserted_count || 0}</strong></div>
+                    <div style="color:var(--primary);">Updated: <strong>${res.updated_count || 0}</strong></div>
+                    <div style="color:var(--danger);">Errors: <strong>${res.error_count || 0}</strong></div>
+                </div>
+            `;
+
+            if (res.errors && res.errors.length > 0) {
+                detailsHtml += `
+                    <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:var(--radius-md); padding:10px 14px; color:#991b1b; font-size:0.85rem; margin-top:8px;">
+                        <strong>⚠️ Validation Warnings / Errors:</strong>
+                        <ul style="margin-left:20px; margin-top:4px;">
+                            ${res.errors.map(e => `<li>${e.error || e}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            document.getElementById('import-result-details').innerHTML = detailsHtml;
+            card.style.display = 'block';
+            card.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Simulate ERP Export Action
+        document.getElementById('btn-simulate-export').addEventListener('click', async () => {
+            const user = getCurrentUser();
+            if (!user || user.role !== 'admin') {
+                showToast('Administrator privileges required. Use quick switch above to login as Admin.', 'error');
+                return;
+            }
+
+            const datasetType = document.getElementById('sim-dataset').value;
+            const btn = document.getElementById('btn-simulate-export');
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+
+            try {
+                const res = await apiFetch('/sync/simulate-erp-export', {
+                    method: 'POST',
+                    body: { datasetType }
+                });
+                showToast(res.message, 'success');
+                loadStatus();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '1. Generate ERP File →';
+            }
+        });
+
+        // Process Incoming Transfers Action
+        document.getElementById('btn-process-incoming').addEventListener('click', async () => {
+            const user = getCurrentUser();
+            if (!user || user.role !== 'admin') {
+                showToast('Administrator privileges required. Use quick switch above to login as Admin.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-process-incoming');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+
+            try {
+                const res = await apiFetch('/sync/process-incoming', { method: 'POST' });
+                showToast(res.message, 'success');
+                loadStatus();
+
+                if (res.result.results.length > 0) {
+                    const first = res.result.results[0];
+                    displayImportResult(`Processed: ${first.filename}`, `Automated batch ingestion from incoming folder`, first);
+                }
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '2. Process Incoming →';
+            }
+        });
+
+        // Drag & Drop Handling
+        const dropZone = document.getElementById('file-drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileLabel = document.getElementById('selected-file-label');
+        const uploadBtn = document.getElementById('btn-upload-file');
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFileSelection(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelection(file) {
+            selectedFile = file;
+            fileLabel.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            fileLabel.style.display = 'block';
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = `Upload & Import "${file.name}"`;
+        }
+
+        // Upload Button Click
+        uploadBtn.addEventListener('click', async () => {
+            const user = getCurrentUser();
+            if (!user || user.role !== 'admin') {
+                showToast('Administrator privileges required to import product files. Login as Admin.', 'error');
+                return;
+            }
+
+            if (!selectedFile) {
+                showToast('Please select a file to upload.', 'error');
+                return;
+            }
+
+            uploadBtn.disabled = true;
+            uploadBtn.textContent = 'Uploading & Importing...';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                const token = getToken();
+                const headers = {};
+                if (token) headers['Authorization'] = `Bearer ${token}`;
+
+                const res = await fetch('/sync/upload', {
+                    method: 'POST',
+                    headers,
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || data.details || 'Upload failed');
+                }
+
+                showToast(data.message, 'success');
+                displayImportResult(`Direct Upload: ${selectedFile.name}`, 'Admin UI Direct Ingestion', data.result);
+                selectedFile = null;
+                fileInput.value = '';
+                fileLabel.style.display = 'none';
+                uploadBtn.disabled = true;
+                uploadBtn.textContent = 'Upload & Import to Web Shop';
+                loadStatus();
+            } catch (err) {
+                showToast(err.message, 'error');
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Upload & Import to Web Shop';
+            }
+        });
+
+        document.getElementById('refresh-status-btn').addEventListener('click', loadStatus);
+        document.addEventListener('DOMContentLoaded', loadStatus);
+    </script>
+</body>
+</html>

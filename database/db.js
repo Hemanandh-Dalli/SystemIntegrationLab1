@@ -13,13 +13,36 @@ function initDatabase() {
     db.exec(`
         CREATE TABLE IF NOT EXISTS Products (
             product_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            erp_product_id TEXT UNIQUE,
             name TEXT NOT NULL,
             description TEXT,
             price REAL NOT NULL,
+            stock INTEGER DEFAULT 50,
+            currency TEXT DEFAULT 'EUR',
             category TEXT DEFAULT 'General',
+            last_synced_at DATETIME,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
     `);
+
+    // Migrate existing table if columns missing
+    try {
+        const columns = db.prepare("PRAGMA table_info(Products)").all().map(c => c.name);
+        if (!columns.includes('erp_product_id')) {
+            db.exec("ALTER TABLE Products ADD COLUMN erp_product_id TEXT;");
+        }
+        if (!columns.includes('stock')) {
+            db.exec("ALTER TABLE Products ADD COLUMN stock INTEGER DEFAULT 50;");
+        }
+        if (!columns.includes('currency')) {
+            db.exec("ALTER TABLE Products ADD COLUMN currency TEXT DEFAULT 'EUR';");
+        }
+        if (!columns.includes('last_synced_at')) {
+            db.exec("ALTER TABLE Products ADD COLUMN last_synced_at DATETIME;");
+        }
+    } catch (err) {
+        console.error('Migration notice:', err.message);
+    }
 
     // 2. Customers table
     db.exec(`
@@ -56,6 +79,22 @@ function initDatabase() {
             price REAL NOT NULL,
             FOREIGN KEY (order_id) REFERENCES Orders(order_id) ON DELETE CASCADE,
             FOREIGN KEY (product_id) REFERENCES Products(product_id) ON DELETE RESTRICT
+        );
+    `);
+
+    // 5. ImportLogs table (for Lab 2: File Transfer tracking & audit)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS ImportLogs (
+            log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            filename TEXT NOT NULL,
+            source TEXT DEFAULT 'file_transfer',
+            status TEXT NOT NULL,
+            total_records INTEGER DEFAULT 0,
+            inserted_count INTEGER DEFAULT 0,
+            updated_count INTEGER DEFAULT 0,
+            error_count INTEGER DEFAULT 0,
+            error_details TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
     `);
 
@@ -98,25 +137,33 @@ function seedData() {
 
     if (productCount === 0) {
         const insertProduct = db.prepare(`
-            INSERT INTO Products (name, description, price, category)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO Products (erp_product_id, name, description, price, stock, currency, category)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         `);
 
         const initialProducts = [
-            ['Laptop', 'Gaming Laptop with 16GB RAM, RTX 4060 GPU and 1TB NVMe SSD', 999.00, 'Computers'],
-            ['Wireless Headphones', 'Noise-cancelling over-ear headphones with 30-hour battery life', 149.99, 'Audio'],
-            ['Mechanical Keyboard', 'RGB backlit mechanical keyboard with tactile blue switches', 79.50, 'Accessories'],
-            ['4K Monitor', '27-inch Ultra HD 4K IPS display with HDR and USB-C hub', 329.00, 'Displays'],
-            ['Ergonomic Mouse', 'Precision wireless optical mouse with ergonomic vertical grip', 49.90, 'Accessories'],
-            ['USB-C Hub', '7-in-1 multi-port hub with 4K HDMI, USB 3.0, and 100W PD charging', 34.99, 'Accessories'],
-            ['Ceramic Coffee Mug', 'High-quality 15oz developer mug: "Eat, Sleep, Code, Repeat"', 14.50, 'Merchandise'],
-            ['Waterproof Backpack', 'Durable travel laptop backpack with anti-theft lock and USB port', 59.99, 'Travel']
+            ['LPTP-100', 'Laptop', 'Gaming Laptop with 16GB RAM, RTX 4060 GPU and 1TB NVMe SSD', 999.00, 15, 'EUR', 'Computers'],
+            ['HEAD-200', 'Wireless Headphones', 'Noise-cancelling over-ear headphones with 30-hour battery life', 149.99, 30, 'EUR', 'Audio'],
+            ['KBD-300', 'Mechanical Keyboard', 'RGB backlit mechanical keyboard with tactile blue switches', 79.50, 45, 'EUR', 'Accessories'],
+            ['MON-400', '4K Monitor', '27-inch Ultra HD 4K IPS display with HDR and USB-C hub', 329.00, 8, 'EUR', 'Displays'],
+            ['MSE-500', 'Ergonomic Mouse', 'Precision wireless optical mouse with ergonomic vertical grip', 49.90, 60, 'EUR', 'Accessories'],
+            ['HUB-600', 'USB-C Hub', '7-in-1 multi-port hub with 4K HDMI, USB 3.0, and 100W PD charging', 34.99, 50, 'EUR', 'Accessories'],
+            ['MUG-700', 'Ceramic Coffee Mug', 'High-quality 15oz developer mug: "Eat, Sleep, Code, Repeat"', 14.50, 100, 'EUR', 'Merchandise'],
+            ['BAG-800', 'Waterproof Backpack', 'Durable travel laptop backpack with anti-theft lock and USB port', 59.99, 25, 'EUR', 'Travel']
         ];
 
         for (const prod of initialProducts) {
-            insertProduct.run(prod[0], prod[1], prod[2], prod[3]);
+            insertProduct.run(prod[0], prod[1], prod[2], prod[3], prod[4], prod[5], prod[6]);
         }
-        console.log(`Seeded ${initialProducts.length} initial products.`);
+        console.log(`Seeded ${initialProducts.length} initial products with stock and ERP SKUs.`);
+    } else {
+        // Ensure existing products have erp_product_id and stock if null
+        try {
+            db.exec(`
+                UPDATE Products SET stock = 25 WHERE stock IS NULL;
+                UPDATE Products SET currency = 'EUR' WHERE currency IS NULL;
+            `);
+        } catch (_) {}
     }
 
     // Check if Orders exists

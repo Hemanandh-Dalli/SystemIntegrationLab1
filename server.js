@@ -10,6 +10,8 @@ const { authenticate } = require('./middleware/auth');
 const productsRouter = require('./routes/products');
 const customersRouter = require('./routes/customers');
 const ordersRouter = require('./routes/orders');
+const syncRouter = require('./routes/sync');
+const fileTransfer = require('./services/fileTransfer');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -52,6 +54,10 @@ app.use('/api/orders', ordersRouter);
 app.use('/', customersRouter);
 app.use('/api', customersRouter);
 
+// Lab 2: File Transfer & ERP Synchronization routes (/sync, /api/sync)
+app.use('/sync', syncRouter);
+app.use('/api/sync', syncRouter);
+
 // Fallback 404 for unknown API endpoints
 app.use('/api', (req, res) => {
     res.status(404).json({ error: 'API endpoint not found' });
@@ -65,15 +71,31 @@ app.use((err, req, res, next) => {
     });
 });
 
+// Periodic background file transfer worker (polls transfers/incoming every 30s)
+let transferWatcherTimer = null;
+if (process.env.NODE_ENV !== 'test') {
+    transferWatcherTimer = setInterval(() => {
+        try {
+            const res = fileTransfer.processIncomingTransfers();
+            if (res.processedCount > 0) {
+                console.log(`[FileTransfer Worker] Automatically processed ${res.processedCount} incoming transfer file(s).`);
+            }
+        } catch (e) {
+            console.error('[FileTransfer Worker] Background polling error:', e.message);
+        }
+    }, 30000);
+}
+
 // Start server
 if (process.env.NODE_ENV !== 'test') {
     app.listen(PORT, () => {
         console.log(`====================================================`);
         console.log(`  🛒 Web Shop Server is running on port ${PORT}`);
-        console.log(`  🌐 Website URL:  http://localhost:${PORT}`);
-        console.log(`  📦 REST API:     http://localhost:${PORT}/products`);
-        console.log(`  👤 Demo Customer: john@email.com / password123`);
-        console.log(`  👑 Admin User:    admin@webshop.com / admin123`);
+        console.log(`  🌐 Website URL:      http://localhost:${PORT}`);
+        console.log(`  📦 REST API:         http://localhost:${PORT}/products`);
+        console.log(`  🔄 ERP Integration:  http://localhost:${PORT}/transfer.html`);
+        console.log(`  👤 Demo Customer:    john@email.com / password123`);
+        console.log(`  👑 Admin User:       admin@webshop.com / admin123`);
         console.log(`====================================================`);
     });
 }
