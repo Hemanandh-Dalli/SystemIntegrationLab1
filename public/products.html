@@ -27,7 +27,6 @@
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="products.html" class="active">Products</a></li>
-                <li><a href="transfer.html">🔄 ERP Transfer</a></li>
                 <li>
                     <a href="cart.html">
                         Cart <span class="badge cart-badge" style="display: none;">0</span>
@@ -47,10 +46,10 @@
                 <h1 class="section-title">Product Catalog</h1>
                 <p style="color: var(--secondary);">Explore our products or manage inventory.</p>
             </div>
-            <div style="display: flex; gap: 10px; align-items: center;">
-                <a href="transfer.html" class="btn btn-secondary">🔄 ERP File Sync Hub</a>
-                <!-- Admin-only Add Product Button -->
-                <div id="admin-actions" style="display: none;">
+            <!-- Admin-only Controls -->
+            <div id="admin-actions" style="display: none;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <a href="transfer.html" class="btn btn-secondary">🔄 ERP File Sync Hub</a>
                     <button id="open-add-product-btn" class="btn btn-primary">
                         ➕ Add New Product
                     </button>

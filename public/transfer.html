@@ -27,7 +27,6 @@
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="products.html">Products</a></li>
-                <li><a href="transfer.html" class="active">🔄 ERP Transfer</a></li>
                 <li>
                     <a href="cart.html">
                         Cart <span class="badge cart-badge" style="display: none;">0</span>
@@ -46,9 +45,6 @@
         <div class="section-header" style="margin-bottom: 24px;">
             <div>
                 <h1 class="section-title">🔄 ERP &rarr; Web Shop File Transfer Hub</h1>
-                <p style="color: var(--secondary);">
-                    Lab 2: Transferring product catalog, price updates, and stock availability from Mini-ERP via file exchange.
-                </p>
             </div>
             <div style="display: flex; gap: 10px;">
                 <button id="refresh-status-btn" class="btn btn-secondary btn-sm">🔄 Refresh Status</button>
@@ -56,27 +52,16 @@
             </div>
         </div>
 
-        <!-- System Architecture Card -->
-        <section class="card" style="margin-bottom: 30px; background: linear-gradient(to right, #ffffff, #f8fafc);">
-            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 12px; color: var(--primary);">
-                🏛️ Lab 2 File-Based Integration Architecture
-            </h3>
-            <div class="code-block" style="font-size: 0.8rem; line-height: 1.4;">
-[Mini-ERP System (SAP CAP)]
-       │
-       ▼ (Exports product catalog: productID, name, description, price, stock)
-[Transfer File: ERP_PRODUCTS_YYYYMMDD_HHMMSS.csv]
-       │
-       ▼ (Delivered to hot-folder / uploaded via Admin UI)
-[Web Shop Ingestion Service]
-       ├─► 1. Atomic Move to "transfers/processing/"
-       ├─► 2. Parser & Schema Normalization (CSV / JSON)
-       ├─► 3. Data Validation & Price/Stock Sanitization
-       ├─► 4. SQLite Upsert Transaction (insert new, update existing, sync stock)
-       ├─► 5. Archival ("transfers/archive/") or Error Quarantine ("transfers/errors/")
-       └─► 6. Audit Logging in "ImportLogs" table
+        <div id="transfer-admin-guard" style="display: none;">
+            <div class="card empty-state">
+                <div class="empty-icon">🔒</div>
+                <h2 class="empty-title">Administrator Access Required</h2>
+                <p class="empty-text">The ERP Transfer Hub is restricted to administrators. Please login as Administrator to view and manage ERP file synchronization.</p>
+                <a href="login.html?redirect=transfer.html" class="btn btn-primary">Sign In as Admin</a>
             </div>
-        </section>
+        </div>
+
+        <div id="transfer-view-content">
 
         <!-- Metrics Dashboard -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 30px;">
@@ -224,6 +209,7 @@
                 </table>
             </div>
         </section>
+        </div><!-- #transfer-view-content -->
     </main>
 
     <!-- Footer -->
@@ -237,6 +223,20 @@
         let selectedFile = null;
 
         async function loadStatus() {
+            const user = getCurrentUser();
+            const isAdmin = user && user.role === 'admin';
+            const guardEl = document.getElementById('transfer-admin-guard');
+            const contentEl = document.getElementById('transfer-view-content');
+
+            if (!isAdmin) {
+                guardEl.style.display = 'block';
+                contentEl.style.display = 'none';
+                return;
+            }
+
+            guardEl.style.display = 'none';
+            contentEl.style.display = 'block';
+
             try {
                 // 1. Fetch folder metrics
                 const status = await apiFetch('/sync/status');

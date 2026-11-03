@@ -204,14 +204,32 @@ async function syncSessionAndNav() {
         // Backend offline or session check failed
     }
 
-    // Ensure ERP Integration link is present in nav-links
+    const isAdmin = user && user.role === 'admin';
+
+    // Ensure ERP Transfer link is displayed ONLY ONCE and ONLY when administrator is logged in
     const navLinks = document.querySelector('.nav-links');
-    if (navLinks && !document.getElementById('nav-erp-sync')) {
-        const syncLi = document.createElement('li');
-        syncLi.id = 'nav-erp-sync';
-        const isTransferPage = window.location.pathname.endsWith('transfer.html');
-        syncLi.innerHTML = `<a href="transfer.html" class="${isTransferPage ? 'active' : ''}">🔄 ERP Transfer</a>`;
-        navLinks.appendChild(syncLi);
+    const existingSyncLinks = document.querySelectorAll('a[href="transfer.html"], #nav-erp-sync');
+
+    if (isAdmin) {
+        if (existingSyncLinks.length > 1) {
+            for (let i = 1; i < existingSyncLinks.length; i++) {
+                const el = existingSyncLinks[i];
+                if (el.tagName === 'LI') el.remove();
+                else el.closest('li')?.remove() || el.remove();
+            }
+        } else if (existingSyncLinks.length === 0 && navLinks) {
+            const syncLi = document.createElement('li');
+            syncLi.id = 'nav-erp-sync';
+            const isTransferPage = window.location.pathname.endsWith('transfer.html');
+            syncLi.innerHTML = `<a href="transfer.html" class="${isTransferPage ? 'active' : ''}">🔄 ERP Transfer</a>`;
+            navLinks.appendChild(syncLi);
+        }
+    } else {
+        // Customer or unauthenticated: remove all ERP transfer links
+        existingSyncLinks.forEach(el => {
+            if (el.tagName === 'LI') el.remove();
+            else el.closest('li')?.remove() || el.remove();
+        });
     }
 
     const navAuth = document.getElementById('nav-auth');
