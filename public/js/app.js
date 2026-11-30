@@ -206,30 +206,25 @@ async function syncSessionAndNav() {
 
     const isAdmin = user && user.role === 'admin';
 
-    // Ensure ERP Transfer link is displayed ONLY ONCE and ONLY when administrator is logged in
+    // Ensure ERP Transfer link appears ONLY ONCE and ONLY for administrators.
+    // We track exclusively by #nav-erp-sync (the <li> we own) to avoid
+    // double-counting when querySelectorAll matches both the <li> and its child <a>.
     const navLinks = document.querySelector('.nav-links');
-    const existingSyncLinks = document.querySelectorAll('a[href="transfer.html"], #nav-erp-sync');
+    const erpNavItem = document.getElementById('nav-erp-sync');
 
     if (isAdmin) {
-        if (existingSyncLinks.length > 1) {
-            for (let i = 1; i < existingSyncLinks.length; i++) {
-                const el = existingSyncLinks[i];
-                if (el.tagName === 'LI') el.remove();
-                else el.closest('li')?.remove() || el.remove();
-            }
-        } else if (existingSyncLinks.length === 0 && navLinks) {
+        if (!erpNavItem && navLinks) {
+            // Admin logged in and link not yet present — inject it once
             const syncLi = document.createElement('li');
             syncLi.id = 'nav-erp-sync';
             const isTransferPage = window.location.pathname.endsWith('transfer.html');
             syncLi.innerHTML = `<a href="transfer.html" class="${isTransferPage ? 'active' : ''}">🔄 ERP Transfer</a>`;
             navLinks.appendChild(syncLi);
         }
+        // If erpNavItem already exists, nothing to do — it's already there exactly once
     } else {
-        // Customer or unauthenticated: remove all ERP transfer links
-        existingSyncLinks.forEach(el => {
-            if (el.tagName === 'LI') el.remove();
-            else el.closest('li')?.remove() || el.remove();
-        });
+        // Customer or unauthenticated: remove the ERP link if it somehow exists
+        if (erpNavItem) erpNavItem.remove();
     }
 
     const navAuth = document.getElementById('nav-auth');
