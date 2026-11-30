@@ -172,7 +172,7 @@ function showToast(message, type = 'info') {
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+    const icon = type === 'success' ? '&#10003;' : type === 'error' ? '&#10007;' : '&#9432;';
     toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
     container.appendChild(toast);
 
@@ -214,14 +214,14 @@ async function syncSessionAndNav() {
 
     if (isAdmin) {
         if (!erpNavItem && navLinks) {
-            // Admin logged in and link not yet present — inject it once
+            // Admin logged in and link not yet present  inject it once
             const syncLi = document.createElement('li');
             syncLi.id = 'nav-erp-sync';
             const isTransferPage = window.location.pathname.endsWith('transfer.html');
-            syncLi.innerHTML = `<a href="transfer.html" class="${isTransferPage ? 'active' : ''}">🔄 ERP Transfer</a>`;
+            syncLi.innerHTML = '<a href="transfer.html" class="' + (isTransferPage ? 'active' : '') + '">ERP Transfer</a>';
             navLinks.appendChild(syncLi);
         }
-        // If erpNavItem already exists, nothing to do — it's already there exactly once
+        // If erpNavItem already exists, nothing to do  it's already there exactly once
     } else {
         // Customer or unauthenticated: remove the ERP link if it somehow exists
         if (erpNavItem) erpNavItem.remove();
@@ -234,7 +234,6 @@ async function syncSessionAndNav() {
         const isAdmin = user.role === 'admin';
         navAuth.innerHTML = `
             <div class="user-pill">
-                <span>👤</span>
                 <span>${user.name}</span>
                 ${isAdmin ? '<span class="admin-badge">Admin</span>' : ''}
             </div>

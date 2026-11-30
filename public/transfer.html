@@ -10,10 +10,10 @@
 
     <!-- Quick Demo Bar -->
     <div class="demo-bar">
-        <span>🔄 <strong>ERP Transfer Hub:</strong> Quick login for testing</span>
+        <span> <strong>ERP Transfer Hub:</strong>Quick login for testing</span>
         <div class="demo-btn-group">
-            <button class="demo-btn" data-demo-login="admin">ðŸ‘‘ Login as Admin (Administrator)</button>
-            <button class="demo-btn" data-demo-login="customer">ðŸ‘¤ Login as Customer (John Doe)</button>
+            <button class="demo-btn" data-demo-login="admin">Login as Admin (Administrator)</button>
+            <button class="demo-btn" data-demo-login="customer">Login as Customer (John Doe)</button>
         </div>
     </div>
 
@@ -21,7 +21,7 @@
     <header>
         <div class="navbar">
             <a href="index.html" class="brand">
-                <div class="brand-icon">ðŸ›’</div>
+                <div class="brand-icon">WS</div>
                 <span>WebShop</span>
             </a>
             <ul class="nav-links">
@@ -44,17 +44,17 @@
         <!-- Page Title & Intro -->
         <div class="section-header" style="margin-bottom: 24px;">
             <div>
-                <h1 class="section-title">ðŸ”„ ERP &rarr; Web Shop File Transfer Hub</h1>
+                <h1 class="section-title">ERP &rarr; Web Shop File Transfer Hub</h1>
             </div>
             <div style="display: flex; gap: 10px;">
-                <button id="refresh-status-btn" class="btn btn-secondary btn-sm">ðŸ”„ Refresh Status</button>
+                <button id="refresh-status-btn" class="btn btn-secondary btn-sm">Refresh Status</button>
                 <a href="products.html" class="btn btn-primary btn-sm">View Product Catalog &rarr;</a>
             </div>
         </div>
 
         <div id="transfer-admin-guard" style="display: none;">
             <div class="card empty-state">
-                <div class="empty-icon">ðŸ”’</div>
+                
                 <h2 class="empty-title">Administrator Access Required</h2>
                 <p class="empty-text">The ERP Transfer Hub is restricted to administrators. Please login as Administrator to view and manage ERP file synchronization.</p>
                 <a href="login.html?redirect=transfer.html" class="btn btn-primary">Sign In as Admin</a>
@@ -91,8 +91,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 30px;">
             <!-- Simulation & Batch Processing -->
             <div class="card">
-                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;">
-                    âš¡ Batch File Transfer & Simulation
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;">Batch File Transfer & Simulation
                 </h3>
                 <p style="font-size: 0.88rem; color: var(--secondary); margin-bottom: 20px;">
                     Simulate the ERP system generating a product export file into the shared incoming folder, or process pending files.
@@ -123,15 +122,14 @@
 
             <!-- Direct File Upload -->
             <div class="card">
-                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;">
-                    ðŸ“¤ Direct File Upload (Admin Import)
+                <h3 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 12px;">Direct File Upload (Admin Import)
                 </h3>
                 <p style="font-size: 0.88rem; color: var(--secondary); margin-bottom: 16px;">
-                    Upload an exported product file directly (supports <code>.csv</code> and <code>.json</code>).
+                    Upload an exported product file directly (supports <code>.csv</code>and <code>.json</code>).
                 </p>
 
                 <div class="drop-zone" id="file-drop-zone">
-                    <div class="drop-zone-icon">ðŸ“</div>
+                    
                     <div style="font-weight: 600; margin-bottom: 4px;">Drag & Drop your ERP export file here</div>
                     <div style="font-size: 0.82rem; color: var(--secondary); margin-bottom: 14px;">or click to browse from your computer</div>
                     <input type="file" id="file-input" accept=".csv,.json,.txt" style="display: none;">
@@ -153,14 +151,14 @@
         <section class="card" style="margin-bottom: 30px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
                 <div>
-                    <h3 style="font-size: 1.15rem; font-weight: 700;">ðŸ’¾ Pre-Configured ERP Test Files</h3>
+                    <h3 style="font-size: 1.15rem; font-weight: 700;">Pre-Configured ERP Test Files</h3>
                     <p style="font-size: 0.85rem; color: var(--secondary);">Download sample files to test custom edits or offline inspection.</p>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <a href="/sync/sample/initial" class="btn btn-secondary btn-sm" download>â¬‡ï¸ Initial Catalog (CSV)</a>
-                    <a href="/sync/sample/update" class="btn btn-secondary btn-sm" download>â¬‡ï¸ Updates (CSV)</a>
-                    <a href="/sync/sample/corrupt" class="btn btn-secondary btn-sm" download>â¬‡ï¸ Corrupted (CSV)</a>
-                    <a href="/sync/sample/json" class="btn btn-secondary btn-sm" download>â¬‡ï¸ ERP Export (JSON)</a>
+                    <a href="/sync/sample/initial" class="btn btn-secondary btn-sm" download>Initial Catalog (CSV)</a>
+                    <a href="/sync/sample/update" class="btn btn-secondary btn-sm" download>Updates (CSV)</a>
+                    <a href="/sync/sample/corrupt" class="btn btn-secondary btn-sm" download>Corrupted (CSV)</a>
+                    <a href="/sync/sample/json" class="btn btn-secondary btn-sm" download>ERP Export (JSON)</a>
                 </div>
             </div>
         </section>
@@ -172,7 +170,7 @@
                     <h3 id="import-result-title" style="font-size: 1.2rem; font-weight: 700; margin-bottom: 6px;">Import Results</h3>
                     <p id="import-result-subtitle" style="font-size: 0.88rem; color: var(--secondary);"></p>
                 </div>
-                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-result-card').style.display='none'">âœ• Dismiss</button>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-result-card').style.display='none'">Dismiss</button>
             </div>
             <div id="import-result-details" style="margin-top: 14px;"></div>
         </div>
@@ -181,8 +179,8 @@
         <section class="card">
             <div class="section-header" style="margin-bottom: 16px;">
                 <div>
-                    <h3 style="font-size: 1.25rem; font-weight: 700;">ðŸ“œ Transfer Execution Audit History</h3>
-                    <p style="font-size: 0.85rem; color: var(--secondary);">Persistent execution log from <code>ImportLogs</code> database table.</p>
+                    <h3 style="font-size: 1.25rem; font-weight: 700;">Transfer Execution Audit History</h3>
+                    <p style="font-size: 0.85rem; color: var(--secondary);">Persistent execution log from <code>ImportLogs</code>database table.</p>
                 </div>
             </div>
 
@@ -245,9 +243,9 @@
                 document.getElementById('metric-errors').textContent = status.errorsCount;
 
                 const incomingPreview = document.getElementById('incoming-files-preview');
-                if (status.incomingCount > 0) {
+                if (status.incomingCount >0) {
                     incomingPreview.innerHTML = `
-                        <strong>ðŸ“ ${status.incomingCount} file(s) waiting in <code>incoming/</code>:</strong><br>
+                        <strong> ${status.incomingCount} file(s) waiting in <code>incoming/</code>:</strong><br>
                         ${status.incomingFiles.map(f => `<span style="display:inline-block; margin-top:4px; background:#e2e8f0; padding:2px 6px; border-radius:4px; font-family:monospace; font-size:0.8rem;">${f}</span>`).join(' ')}
                     `;
                 } else {
@@ -257,11 +255,11 @@
                 // 2. Fetch catalog metrics
                 const products = await apiFetch('/products');
                 document.getElementById('metric-products').textContent = products.length;
-                const inStock = products.filter(p => p.stock > 0).length;
-                const outStock = products.filter(p => p.stock <= 0).length;
+                const inStock = products.filter(p =>p.stock >0).length;
+                const outStock = products.filter(p =>p.stock <= 0).length;
                 document.getElementById('metric-stock-info').innerHTML = `
-                    <span style="color:var(--success);">â— ${inStock} In Stock</span> &bull; 
-                    <span style="color:var(--danger);">â— ${outStock} Out of Stock</span>
+                    <span style="color:var(--success);">${inStock} In Stock</span> &bull; 
+                    <span style="color:var(--danger);">${outStock} Out of Stock</span>
                 `;
 
                 // 3. Fetch History
@@ -289,11 +287,11 @@
                             <td style="font-size:0.85rem;">${dateStr}</td>
                             <td><strong>${h.filename}</strong></td>
                             <td style="font-size:0.82rem; color:var(--secondary);">${h.source}</td>
-                            <td><span class="status-badge ${statusClass}">â— ${h.status}</span></td>
+                            <td><span class="status-badge ${statusClass}">${h.status}</span></td>
                             <td>${h.total_records}</td>
                             <td style="color:var(--success); font-weight:600;">+${h.inserted_count}</td>
-                            <td style="color:var(--primary); font-weight:600;">â†» ${h.updated_count}</td>
-                            <td style="color:${h.error_count > 0 ? 'var(--danger)' : 'var(--secondary)'}; font-weight:600;">
+                            <td style="color:var(--primary); font-weight:600;">${h.updated_count}</td>
+                            <td style="color:${h.error_count >0 ? 'var(--danger)' : 'var(--secondary)'}; font-weight:600;">
                                 ${h.error_count}
                                 ${h.error_details ? `<button class="btn btn-secondary btn-sm" style="padding:2px 6px; font-size:0.75rem; margin-left:4px;" onclick='alert(${JSON.stringify(JSON.stringify(h.error_details, null, 2))})'>Details</button>` : ''}
                             </td>
@@ -320,10 +318,10 @@
                 </div>
             `;
 
-            if (res.errors && res.errors.length > 0) {
+            if (res.errors && res.errors.length >0) {
                 detailsHtml += `
                     <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:var(--radius-md); padding:10px 14px; color:#991b1b; font-size:0.85rem; margin-top:8px;">
-                        <strong>âš ï¸ Validation Warnings / Errors:</strong>
+                        <strong>Validation Warnings / Errors:</strong>
                         <ul style="margin-left:20px; margin-top:4px;">
                             ${res.errors.map(e => `<li>${e.error || e}</li>`).join('')}
                         </ul>
@@ -360,7 +358,7 @@
                 showToast(err.message, 'error');
             } finally {
                 btn.disabled = false;
-                btn.textContent = '1. Generate ERP File â†’';
+                btn.textContent = '1. Generate ERP File →';
             }
         });
 
@@ -381,7 +379,7 @@
                 showToast(res.message, 'success');
                 loadStatus();
 
-                if (res.result.results.length > 0) {
+                if (res.result.results.length >0) {
                     const first = res.result.results[0];
                     displayImportResult(`Processed: ${first.filename}`, `Automated batch ingestion from incoming folder`, first);
                 }
@@ -389,7 +387,7 @@
                 showToast(err.message, 'error');
             } finally {
                 btn.disabled = false;
-                btn.textContent = '2. Process Incoming â†’';
+                btn.textContent = '2. Process Incoming →';
             }
         });
 
@@ -414,13 +412,13 @@
         });
 
         dropZone.addEventListener('drop', (e) => {
-            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            if (e.dataTransfer.files && e.dataTransfer.files.length >0) {
                 handleFileSelection(e.dataTransfer.files[0]);
             }
         });
 
         fileInput.addEventListener('change', (e) => {
-            if (e.target.files && e.target.files.length > 0) {
+            if (e.target.files && e.target.files.length >0) {
                 handleFileSelection(e.target.files[0]);
             }
         });

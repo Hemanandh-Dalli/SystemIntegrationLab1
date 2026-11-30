@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,10 +10,10 @@
 
     <!-- Quick Demo Bar for Instructors/Testers -->
     <div class="demo-bar">
-        <span>🎓 <strong>Lab 1 Quick Switch:</strong> Fast test accounts</span>
+        <span> <strong>Lab 1 Quick Switch:</strong>Fast test accounts</span>
         <div class="demo-btn-group">
-            <button class="demo-btn" data-demo-login="customer">👤 Login as Customer (John Doe)</button>
-            <button class="demo-btn" data-demo-login="admin">👑 Login as Admin (Administrator)</button>
+            <button class="demo-btn" data-demo-login="customer">Login as Customer (John Doe)</button>
+            <button class="demo-btn" data-demo-login="admin">Login as Admin (Administrator)</button>
         </div>
     </div>
 
@@ -21,7 +21,7 @@
     <header>
         <div class="navbar">
             <a href="index.html" class="brand">
-                <div class="brand-icon">🛒</div>
+                <div class="brand-icon">WS</div>
                 <span>WebShop</span>
             </a>
             <ul class="nav-links">
@@ -53,7 +53,7 @@
                     <a href="cart.html" class="btn btn-secondary">View Shopping Cart</a>
                 </div>
             </div>
-            <div style="font-size: 6rem; opacity: 0.85;">⚡</div>
+            <div style="font-size: 6rem; opacity: 0.85;"></div>
         </section>
 
         <!-- Featured Products Section -->
@@ -75,27 +75,27 @@
         <!-- System Architecture & Design Decisions Section -->
         <section class="card" style="margin-bottom: 40px;">
             <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">
-                🏛️ System Architecture & Lab Design Decisions
+                ystem Architecture & Lab Design Decisions
             </h2>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
                 <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">💾 SQLite Database</h3>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">SQLite Database</h3>
                     <p style="font-size: 0.9rem; color: var(--secondary);">Zero-configuration, lightweight relational database engine running locally with complete relational constraints and ACID transactions.</p>
                 </div>
                 <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">🔌 RESTful API</h3>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">RESTful API</h3>
                     <p style="font-size: 0.9rem; color: var(--secondary);">Decoupled Express backend exposing standard HTTP verbs (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>) with predictable JSON payloads.</p>
                 </div>
                 <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">🔒 Secure Authentication</h3>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">Secure Authentication</h3>
                     <p style="font-size: 0.9rem; color: var(--secondary);">Password hashing with bcryptjs, supporting both server-side Express Sessions and JSON Web Tokens (JWT) for flexible client integration.</p>
                 </div>
                 <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">📦 Order Lifecycle</h3>
-                    <p style="font-size: 0.9rem; color: var(--secondary);">Explicit status progression: <code>Pending</code> &rarr; <code>Shipped</code> &rarr; <code>Completed</code>, tracking multiple products via a dedicated <code>OrderItems</code> table.</p>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">Order Lifecycle</h3>
+                    <p style="font-size: 0.9rem; color: var(--secondary);">Explicit status progression: <code>Pending</code> &rarr; <code>Shipped</code> &rarr; <code>Completed</code>, tracking multiple products via a dedicated <code>OrderItems</code>table.</p>
                 </div>
                 <div style="background: #f8fafc; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--border);">
-                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">🔄 Lab 2: ERP File Transfer</h3>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; color: var(--primary);">Lab 2: ERP File Transfer</h3>
                     <p style="font-size: 0.9rem; color: var(--secondary);">Batch synchronization of products, prices, and stock levels from SAP CAP Mini-ERP using scheduled file drops, CSV/JSON parsing, and error quarantine.</p>
                 </div>
             </div>
@@ -124,14 +124,14 @@
                 container.innerHTML = featured.map(p => `
                     <div class="product-card">
                         <div class="product-image-placeholder">
-                            <span>💻</span>
+                            <span></span>
                             <span class="product-category-tag">${p.category || 'General'}</span>
                         </div>
                         <div class="product-body">
                             <h3 class="product-title">${p.name}</h3>
                             <p class="product-desc">${p.description || 'High quality item'}</p>
                             <div class="product-footer">
-                                <span class="product-price">€${Number(p.price).toFixed(2)}</span>
+                                <span class="product-price">${Number(p.price).toFixed(2)}</span>
                                 <button class="btn btn-primary btn-sm add-to-cart-btn" data-id="${p.product_id}">
                                     Add to Cart
                                 </button>
@@ -143,7 +143,7 @@
                 container.querySelectorAll('.add-to-cart-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const id = Number(btn.getAttribute('data-id'));
-                        const product = products.find(p => p.product_id === id);
+                        const product = products.find(p =>p.product_id === id);
                         if (product) addToCart(product);
                     });
                 });

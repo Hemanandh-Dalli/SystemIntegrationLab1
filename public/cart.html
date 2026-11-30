@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,10 +10,10 @@
 
     <!-- Quick Demo Bar -->
     <div class="demo-bar">
-        <span>🎓 <strong>Lab 1 Quick Switch:</strong> Fast test accounts</span>
+        <span> <strong>Lab 1 Quick Switch:</strong>Fast test accounts</span>
         <div class="demo-btn-group">
-            <button class="demo-btn" data-demo-login="customer">👤 Login as Customer (John Doe)</button>
-            <button class="demo-btn" data-demo-login="admin">👑 Login as Admin (Administrator)</button>
+            <button class="demo-btn" data-demo-login="customer">Login as Customer (John Doe)</button>
+            <button class="demo-btn" data-demo-login="admin">Login as Admin (Administrator)</button>
         </div>
     </div>
 
@@ -21,7 +21,7 @@
     <header>
         <div class="navbar">
             <a href="index.html" class="brand">
-                <div class="brand-icon">🛒</div>
+                <div class="brand-icon">WS</div>
                 <span>WebShop</span>
             </a>
             <ul class="nav-links">
@@ -73,7 +73,7 @@
                 clearBtn.style.display = 'none';
                 container.innerHTML = `
                     <div class="card empty-state">
-                        <div class="empty-icon">🛒</div>
+                        
                         <h2 class="empty-title">Your cart is empty</h2>
                         <p class="empty-text">Looks like you haven't added any products to your shopping cart yet.</p>
                         <a href="products.html" class="btn btn-primary">Browse Products Catalog</a>
@@ -94,7 +94,7 @@
                             <strong>${item.name}</strong>
                             <div style="font-size: 0.8rem; color: var(--secondary);">${item.description || ''}</div>
                         </td>
-                        <td>€${item.price.toFixed(2)}</td>
+                        <td>${item.price.toFixed(2)}</td>
                         <td>
                             <div class="qty-control">
                                 <button class="qty-btn" onclick="changeQty(${item.product_id}, ${item.quantity - 1})">-</button>
@@ -102,15 +102,15 @@
                                 <button class="qty-btn" onclick="changeQty(${item.product_id}, ${item.quantity + 1})">+</button>
                             </div>
                         </td>
-                        <td style="font-weight: 600;">€${lineTotal.toFixed(2)}</td>
+                        <td style="font-weight: 600;">${lineTotal.toFixed(2)}</td>
                         <td style="text-align: right;">
-                            <button class="btn btn-secondary btn-sm" onclick="removeItem(${item.product_id})" title="Remove item">✕</button>
+                            <button class="btn btn-secondary btn-sm" onclick="removeItem(${item.product_id})" title="Remove item"></button>
                         </td>
                     </tr>
                 `;
             }).join('');
 
-            const shipping = subtotal > 50 ? 0 : 4.99;
+            const shipping = subtotal >50 ? 0 : 4.99;
             const grandTotal = subtotal + shipping;
 
             container.innerHTML = `
@@ -141,15 +141,15 @@
                         
                         <div class="order-summary-row">
                             <span>Subtotal</span>
-                            <span>€${subtotal.toFixed(2)}</span>
+                            <span>${subtotal.toFixed(2)}</span>
                         </div>
                         <div class="order-summary-row">
                             <span>Shipping</span>
-                            <span>${shipping === 0 ? '<strong style="color: var(--success);">FREE</strong>' : '€' + shipping.toFixed(2)}</span>
+                            <span>${shipping === 0 ? '<strong style="color: var(--success);">FREE</strong>' : '' + shipping.toFixed(2)}</span>
                         </div>
                         <div class="order-summary-row total">
                             <span>Total</span>
-                            <span>€${grandTotal.toFixed(2)}</span>
+                            <span>${grandTotal.toFixed(2)}</span>
                         </div>
 
                         <div style="margin-top: 24px;">
@@ -225,7 +225,7 @@
             } catch (err) {
                 showToast(err.message, 'error');
                 checkoutBtn.disabled = false;
-                checkoutBtn.textContent = 'Proceed to Checkout →';
+                checkoutBtn.textContent = 'Proceed to Checkout';
             }
         }
 

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,10 +10,10 @@
 
     <!-- Quick Demo Bar -->
     <div class="demo-bar">
-        <span>🎓 <strong>Lab 1 Quick Switch:</strong> Fast test accounts</span>
+        <span> <strong>Lab 1 Quick Switch:</strong>Fast test accounts</span>
         <div class="demo-btn-group">
-            <button class="demo-btn" data-demo-login="customer">👤 Login as Customer (John Doe)</button>
-            <button class="demo-btn" data-demo-login="admin">👑 Login as Admin (Administrator)</button>
+            <button class="demo-btn" data-demo-login="customer">Login as Customer (John Doe)</button>
+            <button class="demo-btn" data-demo-login="admin">Login as Admin (Administrator)</button>
         </div>
     </div>
 
@@ -21,7 +21,7 @@
     <header>
         <div class="navbar">
             <a href="index.html" class="brand">
-                <div class="brand-icon">🛒</div>
+                <div class="brand-icon">WS</div>
                 <span>WebShop</span>
             </a>
             <ul class="nav-links">
@@ -49,9 +49,9 @@
             <!-- Admin-only Controls -->
             <div id="admin-actions" style="display: none;">
                 <div style="display: flex; gap: 10px; align-items: center;">
-                    <a href="transfer.html" class="btn btn-secondary">🔄 ERP File Sync Hub</a>
+                    <a href="transfer.html" class="btn btn-secondary">ERP File Sync Hub</a>
                     <button id="open-add-product-btn" class="btn btn-primary">
-                        ➕ Add New Product
+                         Add New Product
                     </button>
                 </div>
             </div>
@@ -94,7 +94,7 @@
                     <input type="text" id="prod-category" class="input-field" placeholder="e.g. Accessories, Computers">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="prod-price">Price (€) *</label>
+                    <label class="form-label" for="prod-price">Price () *</label>
                     <input type="number" step="0.01" min="0.01" id="prod-price" class="input-field" required placeholder="e.g. 79.99">
                 </div>
                 <div class="form-group">
@@ -135,7 +135,7 @@
 
         function populateCategories() {
             const select = document.getElementById('category-filter');
-            const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
+            const categories = [...new Set(allProducts.map(p =>p.category).filter(Boolean))];
             
             // Keep "All Categories" as first option
             select.innerHTML = '<option value="">All Categories</option>' +
@@ -162,7 +162,7 @@
             if (filtered.length === 0) {
                 grid.innerHTML = `
                     <div class="empty-state" style="grid-column: 1 / -1;">
-                        <div class="empty-icon">🔍</div>
+                        
                         <h3 class="empty-title">No products found</h3>
                         <p class="empty-text">Try adjusting your search criteria or filter options.</p>
                     </div>
@@ -171,22 +171,22 @@
             }
 
             const iconMap = {
-                'Computers': '💻',
-                'Audio': '🎧',
-                'Accessories': '⌨️',
-                'Displays': '🖥️',
-                'Merchandise': '☕',
-                'Travel': '🎒'
+                'Computers': '',
+                'Audio': '',
+                'Accessories': '',
+                'Displays': '',
+                'Merchandise': '',
+                'Travel': ''
             };
 
             grid.innerHTML = filtered.map(p => {
-                const icon = iconMap[p.category] || '📦';
+                const icon = iconMap[p.category] || '';
                 const isOutOfStock = p.stock !== undefined && p.stock !== null && p.stock <= 0;
                 const stockBadge = isOutOfStock
-                    ? '<span class="stock-badge stock-out">● Out of Stock</span>'
+                    ? '<span class="stock-badge stock-out">Out of Stock</span>'
                     : (p.stock < 10
-                        ? `<span class="stock-badge stock-low">● Only ${p.stock} left</span>`
-                        : `<span class="stock-badge stock-in">● In Stock (${p.stock})</span>`);
+                        ? `<span class="stock-badge stock-low">Only ${p.stock} left</span>`
+                        : `<span class="stock-badge stock-in">In Stock (${p.stock})</span>`);
 
                 return `
                     <div class="product-card" id="product-${p.product_id}">
@@ -200,11 +200,11 @@
                             <p class="product-desc">${p.description || 'No description provided.'}</p>
                             <div style="margin-bottom: 10px;">${stockBadge}</div>
                             <div class="product-footer">
-                                <span class="product-price">€${Number(p.price).toFixed(2)}</span>
+                                <span class="product-price">${Number(p.price).toFixed(2)}</span>
                                 <div class="product-actions">
                                     ${isAdmin ? `
                                         <button class="btn btn-danger btn-sm delete-product-btn" data-id="${p.product_id}" title="Delete Product (Admin)">
-                                            🗑️
+                                            
                                         </button>
                                     ` : ''}
                                     ${isOutOfStock ? `
@@ -227,7 +227,7 @@
             grid.querySelectorAll('.add-cart-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const id = Number(btn.getAttribute('data-id'));
-                    const product = allProducts.find(p => p.product_id === id);
+                    const product = allProducts.find(p =>p.product_id === id);
                     if (product) addToCart(product);
                 });
             });
