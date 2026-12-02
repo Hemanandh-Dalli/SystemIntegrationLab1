@@ -130,9 +130,14 @@
                         <div class="product-body">
                             <h3 class="product-title">${p.name}</h3>
                             <p class="product-desc">${p.description || 'High quality item'}</p>
+                            <div style="margin-bottom: 10px;">
+                                <span class="stock-badge ${p.stock > 0 ? 'stock-in' : 'stock-out'}">
+                                    ${p.stock > 0 ? 'In Stock' : 'Out of Stock'}
+                                </span>
+                            </div>
                             <div class="product-footer">
                                 <span class="product-price">${Number(p.price).toFixed(2)}</span>
-                                <button class="btn btn-primary btn-sm add-to-cart-btn" data-id="${p.product_id}">
+                                <button class="btn btn-primary btn-sm add-to-cart-btn" data-id="${p.product_id}" ${p.stock > 0 ? '' : 'disabled'}>
                                     Add to Cart
                                 </button>
                             </div>

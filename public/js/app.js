@@ -50,6 +50,7 @@ async function apiFetch(url, options = {}) {
     const config = {
         ...options,
         headers,
+        cache: 'no-store',
         credentials: 'same-origin' // Send express-session cookie
     };
 
@@ -62,7 +63,7 @@ async function apiFetch(url, options = {}) {
     }
 
     if (!res.ok) {
-        const errorMsg = data.error || data.details || data.message || `Request failed with status ${res.status}`;
+        const errorMsg = data.details || data.error || data.message || `Request failed with status ${res.status}`;
         const err = new Error(errorMsg);
         err.status = res.status;
         err.data = data;
@@ -75,8 +76,14 @@ async function apiFetch(url, options = {}) {
 // --- Cart Management with Stock Validation ---
 function getCart() {
     try {
-        const raw = localStorage.getItem(CART_KEY);
-        return raw ? JSON.parse(raw) : [];
+        const cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+        if (!Array.isArray(cart)) return [];
+        if (cart.some(item => Object.hasOwn(item, 'stock'))) {
+            const migrated = cart.map(({ stock, ...item }) => item);
+            localStorage.setItem(CART_KEY, JSON.stringify(migrated));
+            return migrated;
+        }
+        return cart;
     } catch (_) {
         return [];
     }
@@ -88,7 +95,7 @@ function saveCart(cart) {
 }
 
 function addToCart(product, quantity = 1) {
-    if (product.stock !== undefined && product.stock <= 0) {
+    if (!(product.stock > 0)) {
         showToast(`Sorry, "${product.name}" is out of stock!`, 'error');
         return;
     }
@@ -97,11 +104,6 @@ function addToCart(product, quantity = 1) {
     const existingIndex = cart.findIndex(item => item.product_id === product.product_id);
 
     if (existingIndex > -1) {
-        const currentQty = cart[existingIndex].quantity;
-        if (product.stock !== undefined && (currentQty + quantity) > product.stock) {
-            showToast(`Cannot add more. Available stock for "${product.name}" is ${product.stock}.`, 'error');
-            return;
-        }
         cart[existingIndex].quantity += quantity;
     } else {
         cart.push({
@@ -109,7 +111,6 @@ function addToCart(product, quantity = 1) {
             erp_product_id: product.erp_product_id || null,
             name: product.name,
             price: Number(product.price),
-            stock: product.stock !== undefined ? product.stock : 99,
             currency: product.currency || 'EUR',
             description: product.description,
             quantity: quantity
@@ -126,14 +127,7 @@ function updateCartQuantity(product_id, quantity) {
         cart = cart.filter(item => item.product_id !== product_id);
     } else {
         const item = cart.find(item => item.product_id === product_id);
-        if (item) {
-            if (item.stock !== undefined && quantity > item.stock) {
-                showToast(`Max available stock is ${item.stock}`, 'error');
-                item.quantity = item.stock;
-            } else {
-                item.quantity = quantity;
-            }
-        }
+        if (item) item.quantity = quantity;
     }
     saveCart(cart);
 }
@@ -173,7 +167,8 @@ function showToast(message, type = 'info') {
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
     const icon = type === 'success' ? '&#10003;' : type === 'error' ? '&#10007;' : '&#9432;';
-    toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+    toast.innerHTML = `<span>${icon}</span> <span></span>`;
+    toast.lastElementChild.textContent = message;
     container.appendChild(toast);
 
     setTimeout(() => {

@@ -1,5 +1,7 @@
 # System Integrations — E-Commerce WebShop & ERP File Transfer (Labs 1 & 2)
 
+Lab 3 documentation is available in the [overview](LAB3_OVERVIEW.md) and [execution flow](LAB3_EXECUTION_FLOW.md).
+
 A clean, decoupled, layered web application and enterprise integration suite built with **HTML5/CSS3/JavaScript**, **Node.js + Express**, and an embedded **SQLite** relational database.
 
 - **Lab 1:** Decoupled Web Shop architecture, REST API, customer accounts, shopping cart, and order processing.
@@ -198,6 +200,10 @@ Lab1/
 
 ### 1. Start the WebShop Server
 ```bash
+# Terminal 1
+npm run start:erp
+
+# Terminal 2
 npm start
 ```
 - **Web Interface:** [http://localhost:3000](http://localhost:3000)

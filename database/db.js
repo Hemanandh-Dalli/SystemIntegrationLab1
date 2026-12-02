@@ -2,11 +2,11 @@ const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
-const dbPath = path.join(__dirname, 'webshop.db');
+const dbPath = process.env.ERP_DB_PATH || path.join(__dirname, 'webshop.db');
 const db = new DatabaseSync(dbPath);
 
 // Enable foreign key constraints
-db.exec('PRAGMA foreign_keys = ON;');
+db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 2000;');
 
 function initDatabase() {
     // 1. Products table
@@ -95,6 +95,16 @@ function initDatabase() {
             error_count INTEGER DEFAULT 0,
             error_details TEXT,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+    `);
+
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS PurchaseOrderRequests (
+            customer_id INTEGER NOT NULL,
+            request_key TEXT NOT NULL,
+            items TEXT NOT NULL,
+            order_id INTEGER NOT NULL REFERENCES Orders(order_id) ON DELETE CASCADE,
+            PRIMARY KEY (customer_id, request_key)
         );
     `);
 

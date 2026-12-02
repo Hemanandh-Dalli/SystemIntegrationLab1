@@ -4,17 +4,17 @@ const Product = require('../models/Product');
 const { requireAdmin } = require('../middleware/auth');
 
 // GET /products - List all products
-router.get('/', (req, res) => {
+function listProducts(req, res) {
     try {
         const products = Product.findAll();
         res.json(products);
     } catch (error) {
         res.status(500).json({ error: 'Failed to retrieve products', details: error.message });
     }
-});
+}
 
 // GET /products/:id - Get a single product by ID
-router.get('/:id', (req, res) => {
+function getProduct(req, res) {
     try {
         const product = Product.findById(req.params.id);
         if (!product) {
@@ -24,12 +24,18 @@ router.get('/:id', (req, res) => {
     } catch (error) {
         res.status(500).json({ error: 'Failed to retrieve product', details: error.message });
     }
-});
+}
+
+router.get('/', listProducts);
+router.get('/:id', getProduct);
 
 // POST /products - Add a new product (Admin only)
 router.post('/', requireAdmin, (req, res) => {
     try {
         const { erp_product_id, name, description, price, stock, currency, category } = req.body;
+        if (stock !== undefined && (!/^[0-9]+$/.test(String(stock)) || !Number.isSafeInteger(Number(stock)))) {
+            return res.status(400).json({ error: 'Stock must be a non-negative whole number.' });
+        }
 
         if (!name || name.trim() === '') {
             return res.status(400).json({ error: 'Product name is required.' });
@@ -67,6 +73,9 @@ router.put('/:id', requireAdmin, (req, res) => {
         }
 
         const { erp_product_id, name, description, price, stock, currency, category } = req.body;
+        if (stock !== undefined && (!/^[0-9]+$/.test(String(stock)) || !Number.isSafeInteger(Number(stock)))) {
+            return res.status(400).json({ error: 'Stock must be a non-negative whole number.' });
+        }
         const updated = Product.update(req.params.id, { erp_product_id, name, description, price, stock, currency, category });
 
         res.json({
@@ -98,3 +107,5 @@ router.delete('/:id', requireAdmin, (req, res) => {
 });
 
 module.exports = router;
+module.exports.listProducts = listProducts;
+module.exports.getProduct = getProduct;

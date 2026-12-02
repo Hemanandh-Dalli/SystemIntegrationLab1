@@ -4,9 +4,13 @@ const Order = require('../models/Order');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 
 // POST /orders - Create a new order (Checkout)
-router.post('/', requireAuth, (req, res) => {
+function createPurchaseOrder(req, res) {
     try {
-        const { items, total_price } = req.body;
+        const { items } = req.body || {};
+        const requestKey = req.get('idempotency-key');
+        if (requestKey !== undefined && !/^[a-zA-Z0-9_-]{1,128}$/.test(requestKey)) {
+            return res.status(400).json({ error: 'Invalid idempotency key.' });
+        }
 
         if (!items || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json({ error: 'Order must contain a non-empty array of items.' });
@@ -14,8 +18,8 @@ router.post('/', requireAuth, (req, res) => {
 
         const newOrder = Order.create({
             customer_id: req.customer.customer_id,
-            items: items,
-            total_price: total_price
+            items,
+            requestKey
         });
 
         res.status(201).json({
@@ -23,9 +27,12 @@ router.post('/', requireAuth, (req, res) => {
             order: newOrder
         });
     } catch (error) {
-        res.status(400).json({ error: 'Failed to create order', details: error.message });
+        if (!error.status) throw error;
+        res.status(error.status).json({ error: 'Failed to create order', details: error.message });
     }
-});
+}
+
+router.post('/', requireAuth, createPurchaseOrder);
 
 // GET /orders - List orders (Admin sees all; Customer sees their own purchase history)
 router.get('/', requireAuth, (req, res) => {
@@ -95,3 +102,4 @@ router.put('/:id/status', requireAdmin, (req, res) => {
 });
 
 module.exports = router;
+module.exports.createPurchaseOrder = createPurchaseOrder;

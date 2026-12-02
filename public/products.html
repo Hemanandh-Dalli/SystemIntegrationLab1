@@ -181,11 +181,11 @@
 
             grid.innerHTML = filtered.map(p => {
                 const icon = iconMap[p.category] || '';
-                const isOutOfStock = p.stock !== undefined && p.stock !== null && p.stock <= 0;
+                const isOutOfStock = !(p.stock > 0);
                 const stockBadge = isOutOfStock
                     ? '<span class="stock-badge stock-out">Out of Stock</span>'
                     : (p.stock < 10
-                        ? `<span class="stock-badge stock-low">Only ${p.stock} left</span>`
+                        ? `<span class="stock-badge stock-low">In Stock (${p.stock} left)</span>`
                         : `<span class="stock-badge stock-in">In Stock (${p.stock})</span>`);
 
                 return `

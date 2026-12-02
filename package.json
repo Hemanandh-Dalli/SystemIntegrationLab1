@@ -5,10 +5,12 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
+    "start:erp": "node erp-server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/api.test.js test/file-transfer.test.js",
+    "test": "node --test test/api.test.js test/file-transfer.test.js test/erp-rpc.test.js",
     "test:lab1": "node --test test/api.test.js",
     "test:lab2": "node --test test/file-transfer.test.js",
+    "test:lab3": "node --test test/erp-rpc.test.js",
     "cli": "node scripts/erp-file-transfer-cli.js"
   },
   "keywords": [

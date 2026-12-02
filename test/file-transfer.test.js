@@ -4,14 +4,21 @@ const fs = require('fs');
 const path = require('path');
 
 process.env.NODE_ENV = 'test';
+process.env.ERP_DB_PATH = ':memory:';
+const erp = require('../erp-server');
 const app = require('../server');
 const fileTransfer = require('../services/fileTransfer');
 const Product = require('../models/Product');
 
+let erpServer;
 let server;
 let baseUrl;
 
 test.before(async () => {
+    await new Promise(resolve => {
+        erpServer = erp.listen(0, '127.0.0.1', resolve);
+    });
+    process.env.ERP_URL = `http://127.0.0.1:${erpServer.address().port}`;
     await new Promise((resolve) => {
         server = app.listen(0, () => {
             const port = server.address().port;
@@ -24,6 +31,7 @@ test.before(async () => {
 
 test.after(async () => {
     await new Promise((resolve) => server.close(resolve));
+    await new Promise((resolve) => erpServer.close(resolve));
 });
 
 test('Lab 2: Transferring Product Information from ERP to Web Shop Test Suite', async (t) => {

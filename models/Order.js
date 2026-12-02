@@ -1,65 +1,79 @@
 const db = require('../database/db');
 
-const Order = {
-    create({ customer_id, items, total_price }) {
-        if (!items || items.length === 0) {
-            throw new Error('Order must contain at least one item.');
+function rejectOrder(message, status = 400) {
+    throw Object.assign(new Error(message), { status });
+}
+
+function normalizeItems(items) {
+    const quantities = new Map();
+    for (const item of items) {
+        const id = Number(item?.product_id);
+        const quantity = Number(item?.quantity);
+        const total = (quantities.get(id) || 0) + quantity;
+        if (!Number.isSafeInteger(id) || id < 1 ||
+            !Number.isSafeInteger(quantity) || quantity < 1 || !Number.isSafeInteger(total) ||
+            !['number', 'string'].includes(typeof item.product_id) ||
+            !['number', 'string'].includes(typeof item.quantity)) {
+            rejectOrder('Each item requires a valid product ID and a positive whole quantity.');
         }
+        quantities.set(id, total);
+    }
+    return [...quantities].sort(([left], [right]) => left - right);
+}
 
+const Order = {
+    create({ customer_id, items, requestKey }) {
+        const normalizedItems = normalizeItems(items);
+        const signature = JSON.stringify(normalizedItems);
+
+        db.exec('BEGIN IMMEDIATE;');
         try {
-            db.exec('BEGIN TRANSACTION;');
-
-            // Calculate total price if not provided or to ensure accuracy
-            let calculatedTotal = 0;
-            const verifiedItems = [];
-
-            const productStmt = db.prepare('SELECT product_id, name, price, stock FROM Products WHERE product_id = ?');
-
-            for (const item of items) {
-                const product = productStmt.get(Number(item.product_id));
-                if (!product) {
-                    throw new Error(`Product with ID ${item.product_id} not found.`);
-                }
-                const qty = parseInt(item.quantity, 10) || 1;
-                if (product.stock !== undefined && product.stock !== null && product.stock < qty) {
-                    throw new Error(`Insufficient stock for product "${product.name}". Available: ${product.stock}, requested: ${qty}.`);
-                }
-                const price = Number(product.price);
-                calculatedTotal += price * qty;
-                verifiedItems.push({
-                    product_id: product.product_id,
-                    name: product.name,
-                    quantity: qty,
-                    price: price
-                });
+            const prior = requestKey && db.prepare(`
+                SELECT items, order_id FROM PurchaseOrderRequests
+                WHERE customer_id = ? AND request_key = ?
+            `).get(customer_id, requestKey);
+            if (prior) {
+                if (prior.items !== signature) rejectOrder('This checkout key belongs to a different cart.', 409);
+                const order = this.findById(prior.order_id);
+                db.exec('COMMIT;');
+                return order;
             }
 
-            const finalTotal = total_price !== undefined ? Number(total_price) : calculatedTotal;
-
-            const orderInsert = db.prepare(`
-                INSERT INTO Orders (customer_id, total_price, status)
-                VALUES (?, ?, 'Pending')
-            `);
-            const orderRes = orderInsert.run(Number(customer_id), finalTotal);
-            const order_id = Number(orderRes.lastInsertRowid);
-
-            const itemInsert = db.prepare(`
-                INSERT INTO OrderItems (order_id, product_id, quantity, price)
-                VALUES (?, ?, ?, ?)
-            `);
-            const stockUpdateStmt = db.prepare(`
-                UPDATE Products SET stock = stock - ? WHERE product_id = ?
-            `);
-
-            for (const item of verifiedItems) {
-                itemInsert.run(order_id, item.product_id, item.quantity, item.price);
-                stockUpdateStmt.run(item.quantity, item.product_id);
+            const getProduct = db.prepare('SELECT name, price, stock FROM Products WHERE product_id = ?');
+            const reserveStock = db.prepare('UPDATE Products SET stock = stock - ? WHERE product_id = ? AND stock >= ?');
+            let totalCents = 0;
+            const lines = [];
+            for (const [id, quantity] of normalizedItems) {
+                const product = getProduct.get(id);
+                if (!product) rejectOrder(`Product with ID ${id} not found.`);
+                if (reserveStock.run(quantity, id, quantity).changes === 0) {
+                    rejectOrder(`Insufficient stock for product "${product.name}". Available: ${product.stock}, requested: ${quantity}.`);
+                }
+                totalCents += Math.round(product.price * 100) * quantity;
+                lines.push({ id, quantity, price: product.price });
             }
 
+            const inserted = db.prepare(`
+                INSERT INTO Orders (customer_id, total_price, status) VALUES (?, ?, 'Pending')
+            `).run(customer_id, totalCents / 100);
+            const orderId = Number(inserted.lastInsertRowid);
+            const insertItem = db.prepare(`
+                INSERT INTO OrderItems (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)
+            `);
+            for (const line of lines) {
+                insertItem.run(orderId, line.id, line.quantity, line.price);
+            }
+            if (requestKey) {
+                db.prepare(`
+                    INSERT INTO PurchaseOrderRequests (customer_id, request_key, items, order_id)
+                    VALUES (?, ?, ?, ?)
+                `).run(customer_id, requestKey, signature, orderId);
+            }
+            const order = this.findById(orderId);
             db.exec('COMMIT;');
-            return this.findById(order_id);
+            return order;
         } catch (error) {
-            try { db.exec('ROLLBACK;'); } catch (_) {}
+            db.exec('ROLLBACK;');
             throw error;
         }
     },

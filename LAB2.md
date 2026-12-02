@@ -139,6 +139,10 @@ This document details the design, implementation, and evaluation of **Lab 2: Fil
 
 ### 1. Run the Web Application
 ```bash
+# Terminal 1
+npm run start:erp
+
+# Terminal 2
 npm start
 ```
 - Open **[http://localhost:3000/transfer.html](http://localhost:3000/transfer.html)** in your browser.
